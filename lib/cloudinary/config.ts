@@ -1,24 +1,27 @@
 import { v2 as cloudinary } from "cloudinary";
 
-// lib/cloudinary/config.ts
+// lib/cloudinary/config.ts - server-side only; never import from a client component
 
-export const initCloudinary = () => {
-  cloudinary.config({
-    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-    secure: true,
-  });
-};
+export const UPLOAD_FOLDER = 'rootrise_documents';
 
+export const isCloudinaryConfigured = () =>
+  Boolean(process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+
+// Signs exactly the parameters the browser will send, so Cloudinary accepts the upload
 export const generateSignature = () => {
-  if (!process.env.CLOUDINARY_API_SECRET) {
-    throw new Error('Cloudinary API secret missing');
+  if (!isCloudinaryConfigured()) {
+    throw new Error('Cloudinary is not configured');
   }
-  const timestamp = Math.round(new Date().getTime() / 1000);
+  const timestamp = Math.round(Date.now() / 1000);
   const signature = cloudinary.utils.api_sign_request(
-    { timestamp, folder: 'rootrise_documents' },
-    process.env.CLOUDINARY_API_SECRET,
+    { timestamp, folder: UPLOAD_FOLDER },
+    process.env.CLOUDINARY_API_SECRET!,
   );
-  return { signature, timestamp };
+  return {
+    signature,
+    timestamp,
+    folder: UPLOAD_FOLDER,
+    apiKey: process.env.CLOUDINARY_API_KEY!,
+    cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME!,
+  };
 };

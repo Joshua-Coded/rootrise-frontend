@@ -26,7 +26,7 @@
     "allowJs": true,
     "incremental": true,
     "jsx": "preserve",
-    "types": ["node", "mongoose", "@types/chai", "@types/node", "@types/mocha"],
+    "types": ["node", "@types/chai", "@types/mocha"],
     "plugins": [
       {
         "name": "next"

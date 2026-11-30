@@ -1,209 +1,111 @@
-"use client";
-import { useRouter } from "next/navigation";
-import { FaDiscord, FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
+import NextLink from "next/link";
+import { LuArrowUpRight, LuShieldCheck } from "react-icons/lu";
+import { Box, Button, Container, Divider, Grid, HStack, Icon, Image, Link, SimpleGrid, Stack, Text, VStack } from "@chakra-ui/react";
+import { TopoPattern } from "@/components/art";
+import { COMPANY_NAME, Logo } from "@/components/Logo";
 
-import {
-  Box,
-  Container,
-  SimpleGrid,
-  VStack,
-  HStack,
-  Text,
-  Link,
-  IconButton,
-  Divider,
-  useColorModeValue,
-} from '@chakra-ui/react';
+const COLUMNS = [
+  {
+    title: 'Platform',
+    links: [
+      { label: 'Explore projects', href: '/projects' },
+      { label: 'How it works', href: '/how-it-works' },
+      { label: 'Verify records', href: '/verify' },
+    ],
+  },
+  {
+    title: 'Get started',
+    links: [
+      { label: 'Invest in a farm', href: '/register' },
+      { label: 'Apply as a farmer', href: '/register' },
+      { label: 'Sign in', href: '/login' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About us', href: '/about' },
+      { label: 'Our roadmap', href: '/about' },
+    ],
+  },
+];
+
+// A sample of the countries RootRise serves, for the flag row
+const FLAGS = ['NG', 'KE', 'GH', 'ET', 'RW', 'ZA', 'UG', 'TZ', 'SN', 'CI', 'ZM', 'MW', 'EG', 'MA', 'CM', 'BW'];
 
 export function Footer() {
-  const router = useRouter();
-  const bg = useColorModeValue('gray.900', 'gray.800');
-  const textColor = useColorModeValue('gray.300', 'gray.400');
-  const linkColor = useColorModeValue('white', 'gray.100');
-
-  const footerLinks = {
-    platform: [
-      { label: 'How It Works', href: '/how-it-works' },
-      { label: 'Browse Projects', href: '/projects' },
-      { label: 'For Farmers', href: '/farmers' },
-      { label: 'Dashboard', href: '/dashboard' },
-    ],
-    company: [
-      { label: 'About Us', href: '/about' },
-      { label: 'Our Mission', href: '/mission' },
-      { label: 'Team', href: '/team' },
-      { label: 'Careers', href: '/careers' },
-    ],
-    resources: [
-      { label: 'Documentation', href: '/docs' },
-      { label: 'API Reference', href: '/api' },
-      { label: 'Smart Contracts', href: '/contracts' },
-      { label: 'Security', href: '/security' },
-    ],
-    legal: [
-      { label: 'Privacy Policy', href: '/privacy' },
-      { label: 'Terms of Service', href: '/terms' },
-      { label: 'Cookie Policy', href: '/cookies' },
-      { label: 'Compliance', href: '/compliance' },
-    ],
-  };
-
-  const socialLinks = [
-    { icon: FaTwitter, href: 'https://twitter.com/rootrise', label: 'Twitter' },
-    { icon: FaLinkedin, href: 'https://linkedin.com/company/rootrise', label: 'LinkedIn' },
-    { icon: FaGithub, href: 'https://github.com/rootrise', label: 'GitHub' },
-    { icon: FaDiscord, href: 'https://discord.gg/rootrise', label: 'Discord' },
-  ];
-
   return (
-    <Box bg={bg} color={textColor} mt={16}>
-      <Container maxW="7xl" py={12}>
-        <SimpleGrid columns={{ base: 1, md: 2, lg: 5 }} spacing={8}>
-          <VStack align="start" spacing={4}>
-            <HStack spacing={3}>
-              <Box
-                w={10}
-                h={10}
-                bg="brand.500"
-                borderRadius="lg"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                color="white"
-                fontWeight="bold"
-                fontSize="lg"
-              >
-                R
-              </Box>
-              <VStack spacing={0} align="start">
-                <Text fontSize="xl" fontWeight="bold" color={linkColor} lineHeight="none">
-                  RootRise
-                </Text>
-                <Text fontSize="xs" color={textColor} lineHeight="none">
-                  Agricultural Finance
-                </Text>
+    <Box as="footer" bg="brand.900" color="ink.300" mt={24} position="relative" overflow="hidden">
+      <TopoPattern color="rgba(255,255,255,0.05)" />
+      <Container maxW="7xl" position="relative" pt={{ base: 14, md: 20 }} pb={10}>
+        {/* Closing statement */}
+        <Grid templateColumns={{ base: '1fr', lg: '1.2fr 0.8fr' }} gap={10} alignItems="end" pb={{ base: 12, md: 16 }}>
+          <VStack align="start" spacing={5}>
+            <Text fontFamily="heading" fontSize={{ base: '3xl', md: '5xl' }} color="white" lineHeight={1.1} letterSpacing="-0.02em" maxW="2xl">
+              Verified funding for the farmers feeding Africa.
+            </Text>
+            <HStack spacing={2} flexWrap="wrap" rowGap={2}>
+              {FLAGS.map((code) => (
+                <Box key={code} w={6} h={4} borderRadius="3px" overflow="hidden" boxShadow="0 0 0 1px rgba(255,255,255,0.12)">
+                  <Image src={`/flags/${code}.svg`} alt="" w="full" h="full" objectFit="cover" />
+                </Box>
+              ))}
+              <Text fontSize="xs" color="ink.400" pl={1}>and 38 more</Text>
+            </HStack>
+          </VStack>
+          <Stack direction={{ base: 'column', sm: 'row' }} spacing={3} justify={{ lg: 'flex-end' }}>
+            <Button as={NextLink} href="/projects" variant="accent" size="lg">Explore projects</Button>
+            <Button as={NextLink} href="/verify" variant="outline" size="lg" color="white" bg="transparent" borderColor="whiteAlpha.300" _hover={{ bg: 'whiteAlpha.100' }} leftIcon={<Icon as={LuShieldCheck} />}>
+              Verify the record
+            </Button>
+          </Stack>
+        </Grid>
+
+        <Divider borderColor="whiteAlpha.200" />
+
+        <Stack direction={{ base: 'column', lg: 'row' }} spacing={12} justify="space-between" py={{ base: 12, md: 14 }}>
+          <VStack align="start" spacing={4} maxW="sm">
+            <Logo inverse />
+            <Text fontSize="sm" lineHeight="tall">
+              Every approval, payment and payout is written to a public log that cannot be quietly changed, and anchored on a
+              public blockchain.
+            </Text>
+          </VStack>
+          <SimpleGrid columns={{ base: 2, md: 3 }} spacing={{ base: 8, md: 20 }}>
+            {COLUMNS.map((column) => (
+              <VStack key={column.title} align="start" spacing={3}>
+                <Text fontSize="xs" fontWeight={700} letterSpacing="0.1em" textTransform="uppercase" color="ochre.300">{column.title}</Text>
+                {column.links.map((link) => (
+                  <Link key={link.label} as={NextLink} href={link.href} fontSize="sm" color="ink.200" display="inline-flex" alignItems="center" gap={1} role="group" _hover={{ color: 'white', textDecoration: 'none' }}>
+                    {link.label}
+                    <Icon as={LuArrowUpRight} boxSize={3} opacity={0} transform="translate(-2px, 2px)" transition="all 0.15s" _groupHover={{ opacity: 1, transform: 'none' }} />
+                  </Link>
+                ))}
               </VStack>
-            </HStack>
-            <Text fontSize="sm" maxW="250px" lineHeight="tall">
-              Empowering Rwanda&apos;s farmers through transparent, blockchain-based crowdfunding.
-              Building bridges between global capital and local impact.
-            </Text>
-            <HStack spacing={3}>
-              {socialLinks.map((social) => (
-                <IconButton
-                  key={social.label}
-                  as="a"
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.label}
-                  icon={<social.icon />}
-                  size="sm"
-                  variant="ghost"
-                  color={textColor}
-                  _hover={{ color: 'brand.400', transform: 'translateY(-2px)' }}
-                  transition="all 0.2s"
-                />
-              ))}
-            </HStack>
-          </VStack>
+            ))}
+          </SimpleGrid>
+        </Stack>
 
-          <VStack align="start" spacing={4}>
-            <Text fontSize="md" fontWeight="bold" color={linkColor}>
-              Platform
-            </Text>
-            <VStack align="start" spacing={2}>
-              {footerLinks.platform.map((link) => (
-                <Link
-                  key={link.label}
-                  fontSize="sm"
-                  color={textColor}
-                  _hover={{ color: 'brand.400', textDecoration: 'none' }}
-                  transition="color 0.2s"
-                  cursor="pointer"
-                  onClick={() => router.push(link.href)}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </VStack>
-          </VStack>
+        {/* Oversized wordmark */}
+        <Text
+          fontFamily="heading"
+          fontSize={{ base: '22vw', lg: '220px' }}
+          lineHeight={0.8}
+          letterSpacing="-0.05em"
+          color="transparent"
+          sx={{ WebkitTextStroke: '1px rgba(233, 178, 90, 0.28)' }}
+          userSelect="none"
+          aria-hidden="true"
+          whiteSpace="nowrap"
+          mb={8}
+        >
+          RootRise
+        </Text>
 
-          <VStack align="start" spacing={4}>
-            <Text fontSize="md" fontWeight="bold" color={linkColor}>
-              Company
-            </Text>
-            <VStack align="start" spacing={2}>
-              {footerLinks.company.map((link) => (
-                <Link
-                  key={link.label}
-                  fontSize="sm"
-                  color={textColor}
-                  _hover={{ color: 'brand.400', textDecoration: 'none' }}
-                  transition="color 0.2s"
-                  cursor="pointer"
-                  onClick={() => router.push(link.href)}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </VStack>
-          </VStack>
-
-          <VStack align="start" spacing={4}>
-            <Text fontSize="md" fontWeight="bold" color={linkColor}>
-              Resources
-            </Text>
-            <VStack align="start" spacing={2}>
-              {footerLinks.resources.map((link) => (
-                <Link
-                  key={link.label}
-                  fontSize="sm"
-                  color={textColor}
-                  _hover={{ color: 'brand.400', textDecoration: 'none' }}
-                  transition="color 0.2s"
-                  cursor="pointer"
-                  onClick={() => router.push(link.href)}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </VStack>
-          </VStack>
-
-          <VStack align="start" spacing={4}>
-            <Text fontSize="md" fontWeight="bold" color={linkColor}>
-              Legal
-            </Text>
-            <VStack align="start" spacing={2}>
-              {footerLinks.legal.map((link) => (
-                <Link
-                  key={link.label}
-                  fontSize="sm"
-                  color={textColor}
-                  _hover={{ color: 'brand.400', textDecoration: 'none' }}
-                  transition="color 0.2s"
-                  cursor="pointer"
-                  onClick={() => router.push(link.href)}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </VStack>
-          </VStack>
-        </SimpleGrid>
-
-        <Divider my={8} borderColor="gray.600" />
-
-        <HStack justify="space-between" wrap="wrap" spacing={4} fontSize="sm" color={textColor}>
-          <VStack align="start" spacing={1}>
-            <Text>© 2025 RootRise. All rights reserved.</Text>
-            <Text fontSize="xs">Built with ❤️ for Rwanda&apos;s agricultural community</Text>
-          </VStack>
-          <VStack align="end" spacing={1}>
-            <Text fontSize="xs">Powered by blockchain technology</Text>
-          </VStack>
-        </HStack>
+        <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" fontSize="xs" color="ink.400" spacing={2}>
+          <Text>© {new Date().getFullYear()} {COMPANY_NAME}</Text>
+          <Text>Every project is raised in its farmer’s local currency.</Text>
+        </Stack>
       </Container>
     </Box>
   );
