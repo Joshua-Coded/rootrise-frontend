@@ -125,7 +125,7 @@ export function Reveal({ children, delay = 0, ...rest }: { children: ReactNode; 
       as={motion.div}
       initial={reduce ? false : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
+      viewport={{ once: true, amount: 0.1 }}
       // framer-motion's transition prop, typed loosely because Chakra's Box shares the name
       {...({ transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] } } as Record<string, unknown>)}
       {...rest}

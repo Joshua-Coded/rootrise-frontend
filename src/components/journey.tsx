@@ -85,6 +85,13 @@ const ACTION_ICON: Record<string, IconType> = {
 
 const PUBLIC_FEED = new Set(Object.keys(ACTION_ICON));
 
+const FIRST_DECISIONS = [
+  { icon: LuBadgeCheck, label: 'First farmer verified', hint: 'Identity and farm documents checked' },
+  { icon: LuLandmark, label: 'First project approved', hint: 'Opens to investors anywhere' },
+  { icon: LuHandCoins, label: 'First payment confirmed', hint: 'Recorded with its reference' },
+  { icon: LuWallet, label: 'First funds sent to a farmer', hint: 'Payout reference on the record' },
+];
+
 /** The latest public decisions, refreshed every few seconds. Shows nothing personal. */
 export function ActivityFeed({ limit = 6, dark }: { limit?: number; dark?: boolean }) {
   const { data } = useQuery({
@@ -94,8 +101,24 @@ export function ActivityFeed({ limit = 6, dark }: { limit?: number; dark?: boole
   });
   const events = (data ?? []).filter((e) => PUBLIC_FEED.has(e.action) && e.action !== 'USER_REGISTERED').slice(0, limit);
 
+  // Before the first decision, show what will be recorded here, clearly marked as waiting
   if (events.length === 0) {
-    return <Text fontSize="sm" color={dark ? 'ink.300' : 'text.muted'}>Decisions will appear here as they happen.</Text>;
+    return (
+      <VStack align="stretch" spacing={0}>
+        {FIRST_DECISIONS.map((row, i) => (
+          <HStack key={row.label} spacing={3} py={2.5} borderTop={i === 0 ? undefined : '1px solid'} borderColor={dark ? 'whiteAlpha.100' : 'border.subtle'}>
+            <Flex w={8} h={8} borderRadius="lg" border="1px dashed" borderColor={dark ? 'whiteAlpha.300' : 'border.strong'} align="center" justify="center" flexShrink={0}>
+              <Icon as={row.icon} boxSize={4} color={dark ? 'ink.400' : 'text.muted'} />
+            </Flex>
+            <Box flex={1} minW={0}>
+              <Text fontSize="sm" fontWeight={600} color={dark ? 'ink.200' : 'text.secondary'} noOfLines={1}>{row.label}</Text>
+              <Text fontSize="xs" color={dark ? 'ink.400' : 'text.muted'}>{row.hint}</Text>
+            </Box>
+            <Text fontSize="10px" fontWeight={700} letterSpacing="0.06em" textTransform="uppercase" color={dark ? 'ink.400' : 'text.muted'}>Waiting</Text>
+          </HStack>
+        ))}
+      </VStack>
+    );
   }
 
   return (

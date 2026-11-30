@@ -354,6 +354,12 @@ function HowItWorks() {
   );
 }
 
+const FIRST_STEPS = [
+  { icon: LuSprout, tone: 'ochre', who: 'farmer', title: 'Farmers: get verified', body: 'Verify once, then request funding for your next season.', href: '/register' },
+  { icon: LuUsers, tone: 'earth', who: 'agent', title: 'Field agents: register farmers', body: 'Bring farmers without smartphones onto the record, with their consent.', href: '/how-it-works' },
+  { icon: LuHandCoins, tone: 'brand', who: 'investor', title: 'Investors: be ready to back them', body: 'Create an account now and pledge as soon as projects open.', href: '/register' },
+] as const;
+
 function OpenProjects() {
   const { data: projects } = useQuery({ queryKey: ['projects', 'APPROVED'], queryFn: () => api.projects({ status: 'APPROVED' }) });
   const featured = (projects ?? []).slice(0, 3);
@@ -372,10 +378,35 @@ function OpenProjects() {
             {featured.map((project, i) => <Reveal key={project.id} delay={i * 0.08}><ProjectCard project={project} /></Reveal>)}
           </SimpleGrid>
         ) : (
-          <Box border="1px dashed" borderColor="border.strong" borderRadius="2xl" p={{ base: 8, md: 12 }} textAlign="center" bg="bg.surface">
-            <Heading size="md" mb={2}>No projects are open right now</Heading>
-            <Text color="text.secondary" maxW="lg" mx="auto">New projects appear here as soon as they are approved.</Text>
-          </Box>
+          <Grid templateColumns={{ base: '1fr', lg: '0.9fr 1.1fr' }} bg="bg.surface" border="1px solid" borderColor="border.subtle" borderRadius="3xl" overflow="hidden">
+            <Box position="relative" minH={{ base: '220px', lg: 'auto' }} bg="brand.800">
+              <TerraceArt seed="first-projects" position="absolute" inset={0} />
+              <Box position="absolute" inset={0} bgGradient="linear(to-t, rgba(12,36,24,0.85), rgba(12,36,24,0.1))" />
+              <VStack position="absolute" left={{ base: 6, md: 8 }} right={{ base: 6, md: 8 }} bottom={{ base: 6, md: 8 }} align="start" spacing={2}>
+                <Badge bg="ochre.300" color="ink.900" borderRadius="full" px={3} py={1} textTransform="none" fontSize="xs">Opening across Africa</Badge>
+                <Heading color="white" fontSize={{ base: '2xl', md: '3xl' }}>The first projects are yours to start.</Heading>
+              </VStack>
+            </Box>
+            <Box p={{ base: 6, md: 10 }}>
+              <Text color="text.secondary" fontSize="lg" lineHeight="tall" mb={6}>
+                No project is open for pledges yet. Each one appears here the moment it is approved, with its goal in the farmer&apos;s own currency.
+              </Text>
+              <VStack align="stretch" spacing={3}>
+                {FIRST_STEPS.map((step) => (
+                  <HStack key={step.who} as={NextLink} href={step.href} spacing={4} p={4} border="1px solid" borderColor="border.subtle" borderRadius="xl" _hover={{ borderColor: 'brand.300', bg: 'brand.50' }} transition="all 0.15s">
+                    <Flex w={10} h={10} borderRadius="lg" bg={TONE[step.tone].bg} align="center" justify="center" flexShrink={0}>
+                      <Icon as={step.icon} color={TONE[step.tone].fg} boxSize={5} />
+                    </Flex>
+                    <Box flex={1} minW={0}>
+                      <Text fontWeight={700}>{step.title}</Text>
+                      <Text fontSize="sm" color="text.secondary">{step.body}</Text>
+                    </Box>
+                    <Icon as={LuArrowRight} color="text.muted" />
+                  </HStack>
+                ))}
+              </VStack>
+            </Box>
+          </Grid>
         )}
       </Container>
     </Box>
