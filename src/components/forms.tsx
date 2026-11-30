@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LuFileText, LuX } from "react-icons/lu";
 import {
-  Button, FormControl, FormErrorMessage, FormHelperText, FormLabel, HStack, Icon, IconButton, Input, InputGroup, InputRightAddon,
+  Button, FormControl, FormErrorMessage, FormHelperText, FormLabel, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightAddon,
   Link, SimpleGrid, Text, Textarea, useToast, VStack,
 } from "@chakra-ui/react";
 import { useAuth } from "@/context/AuthContext";
@@ -136,6 +136,7 @@ interface ProjectFields {
   description: string;
   fundingGoal: number;
   durationDays: number;
+  imageUrl: string;
 }
 
 // Request funding for a verified farmer. `farmerId` is set when a field agent creates it.
@@ -144,11 +145,25 @@ export function ProjectForm({ farmerId, country, onDone }: { farmerId?: string; 
   const toast = useToast();
   const queryClient = useQueryClient();
   const { token } = useAuth();
-  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<ProjectFields>({ defaultValues: { durationDays: 30 } });
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<ProjectFields>({ defaultValues: { durationDays: 30 } });
   const goal = watch('fundingGoal');
+  const imageUrl = watch('imageUrl');
+  const [uploading, setUploading] = useState(false);
+
+  const addPhoto = async (file?: File) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      setValue('imageUrl', await uploadDocument(file), { shouldValidate: true });
+    } catch (e) {
+      toast({ status: 'warning', title: 'Upload unavailable', description: e instanceof UploadUnavailableError ? 'Paste a link to the photo instead.' : (e as Error).message, isClosable: true });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const create = useMutation({
-    mutationFn: (fields: ProjectFields) => api.createProject(token!, { ...fields, farmerId }),
+    mutationFn: (fields: ProjectFields) => api.createProject(token!, { ...fields, imageUrl: fields.imageUrl?.trim() || undefined, farmerId }),
     onSuccess: () => {
       toast({ status: 'success', title: 'Project submitted', description: 'It opens to investors once it is approved.' });
       reset();
@@ -190,6 +205,19 @@ export function ProjectForm({ farmerId, country, onDone }: { farmerId?: string; 
             <FormErrorMessage>{errors.durationDays?.message}</FormErrorMessage>
           </FormControl>
         </SimpleGrid>
+        <FormControl isInvalid={Boolean(errors.imageUrl)}>
+          <FormLabel>Photo <Text as="span" color="text.muted" fontWeight={400}>(optional)</Text></FormLabel>
+          <HStack spacing={3} align="start">
+            {imageUrl && !errors.imageUrl && <Image src={imageUrl} alt="" w="64px" h="48px" objectFit="cover" borderRadius="md" flexShrink={0} />}
+            <Input placeholder="https://… or upload a photo of the farm" {...register('imageUrl', { validate: (v) => !v || /^https:\/\/\S+$/.test(v.trim()) || 'Use a link starting with https://' })} />
+            <Button as="label" variant="outline" flexShrink={0} isLoading={uploading} cursor="pointer">
+              Upload
+              <input type="file" accept="image/*" hidden onChange={(e) => addPhoto(e.target.files?.[0])} />
+            </Button>
+          </HStack>
+          <FormHelperText>A photo of the farm or what the money will buy helps investors decide.</FormHelperText>
+          <FormErrorMessage>{errors.imageUrl?.message}</FormErrorMessage>
+        </FormControl>
         <Button type="submit" alignSelf="start" isLoading={create.isPending}>Submit for approval</Button>
       </VStack>
     </form>

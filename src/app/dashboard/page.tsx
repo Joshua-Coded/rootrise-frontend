@@ -8,7 +8,7 @@ import {
   useToast, VStack,
 } from "@chakra-ui/react";
 import { LuCircleCheck, LuClock, LuSprout, LuWallet } from "react-icons/lu";
-import { TerraceArt } from "@/components/art";
+import { ProjectArt } from "@/components/art";
 import { ApplicationForm, ProjectForm } from "@/components/forms";
 import { Flag } from "@/components/geo";
 import { LinkButton, NextSteps } from "@/components/journey";
@@ -131,7 +131,7 @@ function InvestorDashboard({ profile }: { profile: Profile }) {
                 _hover={{ borderColor: 'brand.200', bg: 'bg.surface' }}
               >
                 <Box w={{ base: '64px', md: '72px' }} h={{ base: '48px', md: '54px' }} borderRadius="lg" overflow="hidden">
-                  <TerraceArt seed={pledge.projectId} w="full" h="full" />
+                  <ProjectArt seed={pledge.projectId} src={pledge.project?.imageUrl} w="full" h="full" />
                 </Box>
                 <Box minW={0}>
                   <Link as={NextLink} href={`/projects/${pledge.projectId}`} fontWeight={600} noOfLines={1}>{pledge.project?.title}</Link>
