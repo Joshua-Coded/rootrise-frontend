@@ -73,6 +73,7 @@ export interface Project {
   number: number;
   title: string;
   description: string;
+  imageUrl: string | null;
   country: string;
   currency: string;
   fundingGoal: number;
@@ -97,7 +98,7 @@ export interface Pledge {
   refundReference: string | null;
   refundedAt: string | null;
   createdAt: string;
-  project?: { id: string; number: number; title: string; status: ProjectStatus; country: string; currency: string; fundingGoal?: number; deadline?: string };
+  project?: { id: string; number: number; title: string; status: ProjectStatus; country: string; currency: string; fundingGoal?: number; deadline?: string; imageUrl?: string | null };
   investor?: PersonSummary & { email: string | null; phoneNumber: string };
 }
 
@@ -194,6 +195,7 @@ export interface ProjectInput {
   description: string;
   fundingGoal: number;
   durationDays: number;
+  imageUrl?: string;
 }
 
 export class ApiError extends Error {

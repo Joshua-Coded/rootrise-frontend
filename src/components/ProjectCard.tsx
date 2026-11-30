@@ -1,7 +1,7 @@
 import NextLink from "next/link";
 import { LuUsers } from "react-icons/lu";
 import { Badge, Box, Heading, HStack, Icon, LinkBox, LinkOverlay, Progress, Text, VStack } from "@chakra-ui/react";
-import { TerraceArt } from "@/components/art";
+import { ProjectArt } from "@/components/art";
 import { Flag } from "@/components/geo";
 import type { Project } from "@/lib/api";
 import { countryName } from "@/lib/countries";
@@ -26,7 +26,7 @@ export function ProjectSpotlight({ project }: { project: Project }) {
       _hover={{ boxShadow: 'soft', borderColor: 'brand.200' }}
     >
       <Box position="relative" minH={{ base: '200px', md: '320px' }} overflow="hidden">
-        <TerraceArt seed={project.id} position="absolute" inset={0} w="full" h="full" transition="transform 0.8s ease" _groupHover={{ transform: 'scale(1.04)' }} />
+        <ProjectArt seed={project.id} src={project.imageUrl} position="absolute" inset={0} w="full" h="full" transition="transform 0.8s ease" _groupHover={{ transform: 'scale(1.04)' }} />
         <HStack position="absolute" top={4} left={4} spacing={2}>
           <Text fontSize="xs" fontWeight={700} bg="ochre.300" color="ink.900" px={3} py={1} borderRadius="full">Spotlight</Text>
           <Badge colorScheme={status.color} variant="solid">{status.label}</Badge>
@@ -75,7 +75,7 @@ export function ProjectCard({ project }: { project: Project }) {
       _hover={{ borderColor: 'brand.200', boxShadow: 'soft', transform: 'translateY(-3px)' }}
     >
       <Box position="relative" h="150px" overflow="hidden">
-        <TerraceArt seed={project.id} w="full" h="full" transition="transform 0.6s ease" _groupHover={{ transform: 'scale(1.04)' }} />
+        <ProjectArt seed={project.id} src={project.imageUrl} w="full" h="full" transition="transform 0.6s ease" _groupHover={{ transform: 'scale(1.04)' }} />
         <HStack position="absolute" top={3} left={3} right={3} justify="space-between">
           <Text fontSize="xs" fontWeight={700} bg="whiteAlpha.900" color="text.primary" px={2.5} py={1} borderRadius="full" className="tabular">
             No. {project.number}

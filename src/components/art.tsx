@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { ReactNode, useId } from "react";
-import { Box, BoxProps } from "@chakra-ui/react";
+import { Box, BoxProps, Image } from "@chakra-ui/react";
 
 // components/art.tsx - illustration and texture drawn in code, so pages have character without stock photos
 
@@ -131,6 +131,16 @@ export function Reveal({ children, delay = 0, ...rest }: { children: ReactNode; 
       {...rest}
     >
       {children}
+    </Box>
+  );
+}
+
+/** A project's photo when it has one, otherwise its generated landscape. The art also shows while the photo loads. */
+export function ProjectArt({ seed, src, ...rest }: { seed: string; src?: string | null } & BoxProps) {
+  if (!src) return <TerraceArt seed={seed} {...rest} />;
+  return (
+    <Box overflow="hidden" {...rest}>
+      <Image src={src} alt="" w="full" h="full" objectFit="cover" loading="lazy" fallback={<TerraceArt seed={seed} w="full" h="full" />} />
     </Box>
   );
 }

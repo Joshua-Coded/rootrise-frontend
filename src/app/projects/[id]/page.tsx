@@ -8,7 +8,7 @@ import {
   Alert, AlertIcon, Badge, Box, Button, Container, Flex, FormControl, FormHelperText, FormLabel, Grid, Heading, HStack, Icon, Input,
   InputGroup, InputRightAddon, SimpleGrid, Text, useToast, VStack,
 } from "@chakra-ui/react";
-import { TerraceArt, TopoPattern } from "@/components/art";
+import { ProjectArt, TopoPattern } from "@/components/art";
 import { AuditTimeline } from "@/components/AuditTimeline";
 import { Flag } from "@/components/geo";
 import { LifecycleStepper } from "@/components/journey";
@@ -169,7 +169,7 @@ export default function ProjectPage() {
               </HStack>
             </Box>
             <Box display={{ base: 'none', lg: 'block' }} h="220px" borderRadius="2xl" overflow="hidden" border="1px solid" borderColor="whiteAlpha.200" boxShadow="0 24px 60px rgba(0,0,0,0.35)">
-              <TerraceArt seed={project.id} w="full" h="full" />
+              <ProjectArt seed={project.id} src={project.imageUrl} w="full" h="full" />
             </Box>
           </Grid>
           <Box mt={10} p={{ base: 4, md: 6 }} bg="whiteAlpha.50" border="1px solid" borderColor="whiteAlpha.100" borderRadius="2xl">
