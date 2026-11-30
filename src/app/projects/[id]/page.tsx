@@ -1,534 +1,297 @@
 "use client";
-import { ArrowBackIcon, CalendarIcon, CheckIcon, StarIcon } from "@chakra-ui/icons";
-import { formatDistanceToNow } from "date-fns";
-import { useParams, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { useAccount } from "wagmi";
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
-import { useRootRiseContract } from "@/hooks/useRootRiseContract";
-
+import NextLink from "next/link";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { LuArrowLeft, LuCalendar, LuClock, LuLandmark, LuQuote, LuShare2, LuShieldCheck, LuUsers } from "react-icons/lu";
 import {
-  Box,
-  Container,
-  VStack,
-  HStack,
-  Text,
-  Heading,
-  Button,
-  Progress,
-  Badge,
-  Image,
-  Card,
-  CardBody,
-  CardHeader,
-  SimpleGrid,
-  Stat,
-  StatLabel,
-  StatNumber,
-  Input,
-  InputGroup,
-  InputRightAddon,
-  useToast,
-  Alert,
-  AlertIcon,
-  AlertDescription,
-  Avatar,
-  useColorModeValue,
-  Spinner,
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
-  ModalBody,
-  ModalCloseButton,
-  useDisclosure,
-} from '@chakra-ui/react';
+  Alert, AlertIcon, Badge, Box, Button, Container, Flex, FormControl, FormHelperText, FormLabel, Grid, Heading, HStack, Icon, Input,
+  InputGroup, InputRightAddon, SimpleGrid, Text, useToast, VStack,
+} from "@chakra-ui/react";
+import { TerraceArt, TopoPattern } from "@/components/art";
+import { AuditTimeline } from "@/components/AuditTimeline";
+import { Flag } from "@/components/geo";
+import { LifecycleStepper } from "@/components/journey";
+import { ProjectCard } from "@/components/ProjectCard";
+import { TrustPanel } from "@/components/showcase";
+import { FundingRing } from "@/components/rings";
+import { EmptyState, IconTile, Loading, Panel, SiteLayout } from "@/components/ui";
+import { useAuth } from "@/context/AuthContext";
+import { api, Project } from "@/lib/api";
+import { countryName } from "@/lib/countries";
+import { daysLeft, formatDate, isPast, money, PROJECT_STATUS } from "@/lib/format";
 
-export default function ProjectDetailPage() {
-  const router = useRouter();
-  const params = useParams();
-  const { address, isConnected } = useAccount();
-  const toast = useToast();
-  const { isOpen: isContributeOpen, onOpen: onContributeOpen, onClose: onContributeClose } = useDisclosure();
-
-  const projectId = parseInt(params.id as string);
-  
-  const {
-    useGetProject,
-    useGetContribution,
-    useUSDCBalance,
-    useUSDCAllowance,
-    useApproveUSDC,
-    useContribute,
-    formatUSDC,
-    ROOTRISE_ADDRESS,
-  } = useRootRiseContract();
-
-  const [contributeAmount, setContributeAmount] = useState('');
-
-  // Fetch project data
-  const { data: project, isLoading: isLoadingProject } = useGetProject(projectId);
-  const { data: userContribution } = useGetContribution(projectId, address || '');
-  const { data: usdcBalance } = useUSDCBalance(address || '');
-  const { data: usdcAllowance } = useUSDCAllowance(address || '', ROOTRISE_ADDRESS);
-
-  // Contract functions
-  const { approveUSDC, isLoading: isApproving } = useApproveUSDC();
-  const { contribute, isLoading: isContributing } = useContribute();
-
-  const bg = useColorModeValue('gray.50', 'gray.900');
-  const cardBg = useColorModeValue('white', 'gray.800');
-
-  // Calculate project status and progress
-  const projectStatus = useMemo(() => {
-    if (!project) return null;
-    
-    const now = Date.now() / 1000;
-    const isExpired = Number(project.deadline) < now;
-    const isFunded = project.amountRaised >= project.goal;
-    
-    if (isFunded) return { status: 'Funded', color: 'green' };
-    if (isExpired) return { status: 'Expired', color: 'red' };
-    if (project.isOpen) return { status: 'Active', color: 'blue' };
-    return { status: 'Closed', color: 'gray' };
-  }, [project]);
-
-  const progress = useMemo(() => {
-    if (!project || project.goal === 0n) return 0;
-    return Math.min((Number(project.amountRaised) / Number(project.goal)) * 100, 100);
-  }, [project]);
-
-  const daysLeft = useMemo(() => {
-    if (!project) return 0;
-    return Math.max(0, Math.ceil((Number(project.deadline) - Date.now() / 1000) / 86400));
-  }, [project]);
-
-  const needsApproval = useMemo(() => {
-    if (!contributeAmount || !usdcAllowance) return false;
-    const amount = parseFloat(contributeAmount) * 1e6; // Convert to 6 decimals
-    return Number(usdcAllowance) < amount;
-  }, [contributeAmount, usdcAllowance]);
-
-  const handleContribute = async () => {
-    if (!contributeAmount || parseFloat(contributeAmount) <= 0) {
-      toast({
-        title: 'Invalid Amount',
-        description: 'Please enter a valid contribution amount',
-        status: 'error',
-        duration: 3000,
-      });
-      return;
-    }
-  
-    // Check if the connected wallet is the farmer (project creator)
-    if (address && project?.farmer && address.toLowerCase() === project.farmer.toLowerCase()) {
-      toast({
-        title: 'Cannot Contribute',
-        description: 'You cannot contribute to your own project',
-        status: 'error',
-        duration: 5000,
-      });
-      return;
-    }
-  
-    // Check minimum contribution amount
-    const contributionAmountNumber = parseFloat(contributeAmount);
-    const MINIMUM_CONTRIBUTION = 1; // Adjust based on your contract
-    
-    if (contributionAmountNumber < MINIMUM_CONTRIBUTION) {
-      toast({
-        title: 'Contribution Too Small',
-        description: `Minimum contribution is ${MINIMUM_CONTRIBUTION} USDC`,
-        status: 'error',
-        duration: 5000,
-      });
-      return;
-    }
-  
-    // Check if user has enough USDC balance
-    const userBalance = usdcBalance ? parseFloat(formatUSDC(usdcBalance)) : 0;
-    
-    if (contributionAmountNumber > userBalance) {
-      toast({
-        title: 'Insufficient Balance',
-        description: `You need ${contributionAmountNumber} USDC but only have ${userBalance} USDC`,
-        status: 'error',
-        duration: 5000,
-      });
-      return;
-    }
-  
-    try {
-      if (needsApproval) {
-        await approveUSDC(contributeAmount);
-        
-        toast({
-          title: 'Approval Successful',
-          description: 'USDC spending approved. You can now contribute.',
-          status: 'success',
-          duration: 3000,
-        });
-        
-        setTimeout(async () => {
-          try {
-            await contribute(projectId, contributeAmount);
-            
-            toast({
-              title: 'Contribution Successful',
-              description: `Successfully contributed ${contributeAmount} USDC to the project!`,
-              status: 'success',
-              duration: 5000,
-            });
-            
-            setContributeAmount('');
-            onContributeClose();
-          } catch (error: any) {
-            console.error('Contribution error:', error);
-            
-            let errorMessage = 'Failed to contribute. Please try again.';
-            
-            if (error.message?.includes('Farmer cannot contribute')) {
-              errorMessage = 'You cannot contribute to your own project.';
-            } else if (error.message?.includes('Contribution too small')) {
-              errorMessage = `Contribution amount is below the minimum required.`;
-            } else if (error.message?.includes('Project not active')) {
-              errorMessage = 'This project is no longer accepting contributions.';
-            } else if (error.message?.includes('Deadline passed')) {
-              errorMessage = 'The contribution deadline has passed.';
-            }
-            
-            toast({
-              title: 'Contribution Failed',
-              description: errorMessage,
-              status: 'error',
-              duration: 5000,
-            });
-          }
-        }, 2000);
-      } else {
-        await contribute(projectId, contributeAmount);
-        
-        toast({
-          title: 'Contribution Successful',
-          description: `Successfully contributed ${contributeAmount} USDC to the project!`,
-          status: 'success',
-          duration: 5000,
-        });
-        
-        setContributeAmount('');
-        onContributeClose();
-      }
-    } catch (error: any) {
-      console.error('Transaction error:', error);
-      
-      let errorMessage = 'Transaction failed. Please try again.';
-      
-      if (error.message?.includes('user rejected')) {
-        errorMessage = 'Transaction was rejected by user.';
-      } else if (error.message?.includes('insufficient funds')) {
-        errorMessage = 'Insufficient funds for gas or token amount.';
-      } else if (error.message?.includes('Farmer cannot contribute')) {
-        errorMessage = 'You cannot contribute to your own project.';
-      } else if (error.message?.includes('Contribution too small')) {
-        errorMessage = 'Contribution amount is below the minimum required.';
-      }
-      
-      toast({
-        title: 'Transaction Failed',
-        description: errorMessage,
-        status: 'error',
-        duration: 5000,
-      });
-    }
+// Three quick amounts sized to the goal, rounded to a clean figure
+function quickAmounts(goal: number, remaining: number) {
+  const round = (v: number) => {
+    const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1);
+    return Math.max(1, Math.round(v / magnitude) * magnitude);
   };
+  return [...new Set([0.05, 0.15, 0.4].map((share) => round(goal * share)))].filter((v) => v <= remaining);
+}
 
-  if (isLoadingProject) {
+function PledgeBox({ project }: { project: Project }) {
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const { token, profile } = useAuth();
+  const [amount, setAmount] = useState('');
+
+  const remaining = project.fundingGoal - project.totals.paid - project.totals.pledged;
+  const value = Number(amount);
+  const error =
+    !amount ? null
+      : !Number.isInteger(value) || value < 1 ? 'Enter a whole amount'
+      : value > remaining ? `Only ${money(Math.max(remaining, 0), project.currency)} is still needed`
+      : null;
+
+  const pledge = useMutation({
+    mutationFn: () => api.pledge(token!, project.id, value),
+    onSuccess: () => {
+      setAmount('');
+      queryClient.invalidateQueries();
+      toast({
+        status: 'success',
+        title: 'Pledge recorded',
+        description: 'We will contact you with payment details. It counts towards the goal once the payment is confirmed.',
+        duration: 8000,
+        isClosable: true,
+      });
+    },
+    onError: (e: Error) => toast({ status: 'error', title: 'Could not pledge', description: e.message, isClosable: true }),
+  });
+
+  if (!profile) {
     return (
-      <Box minH="100vh" bg={bg}>
-        <Navbar />
-        <Container maxW="6xl" py={20}>
-          <VStack spacing={4}>
-            <Spinner size="lg" color="brand.500" />
-            <Text color="gray.600">Loading project details...</Text>
-          </VStack>
-        </Container>
-        <Footer />
-      </Box>
+      <VStack align="stretch" spacing={3}>
+        <Heading size="md">Support this project</Heading>
+        <Text color="text.secondary" fontSize="sm">Sign in with an investor account to pledge. Investors can join from anywhere in the world.</Text>
+        <Button as={NextLink} href="/login">Sign in to pledge</Button>
+        <Button as={NextLink} href="/register" variant="outline">Create an account</Button>
+      </VStack>
     );
   }
-
-  if (!project) {
-    return (
-      <Box minH="100vh" bg={bg}>
-        <Navbar />
-        <Container maxW="6xl" py={20}>
-          <Alert status="error" borderRadius="xl">
-            <AlertIcon />
-            <AlertDescription>
-              Project not found. It may not exist or may not be loaded yet.
-            </AlertDescription>
-          </Alert>
-        </Container>
-        <Footer />
-      </Box>
-    );
+  if (profile.role !== 'INVESTOR') {
+    return <Text fontSize="sm" color="text.secondary">Pledges are made from investor accounts.</Text>;
+  }
+  if (remaining <= 0) {
+    return <Text fontSize="sm" color="text.secondary">This project is fully pledged. Pledges count once payments are confirmed.</Text>;
   }
 
   return (
-    <Box minH="100vh" bg={bg}>
-      <Navbar />
-      
-      <Container maxW="6xl" py={8}>
-        <VStack spacing={8}>
-          {/* Back Button */}
-          <HStack w="full" justify="start">
-            <Button
-              leftIcon={<ArrowBackIcon />}
-              variant="ghost"
-              onClick={() => router.back()}
-            >
-              Back to Projects
-            </Button>
-          </HStack>
+    <VStack align="stretch" spacing={4}>
+      <Heading size="md">Support this project</Heading>
+      <FormControl isInvalid={Boolean(error)}>
+        <FormLabel>Pledge amount</FormLabel>
+        <InputGroup size="lg">
+          <Input type="number" inputMode="numeric" min={1} placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <InputRightAddon>{project.currency}</InputRightAddon>
+        </InputGroup>
+        <FormHelperText color={error ? 'red.600' : 'text.muted'}>{error ?? `Up to ${money(remaining, project.currency)} is still needed.`}</FormHelperText>
+      </FormControl>
+      <HStack spacing={2} flexWrap="wrap">
+        {quickAmounts(project.fundingGoal, remaining).map((v) => (
+          <Button key={v} size="sm" variant="outline" onClick={() => setAmount(String(v))}>{v.toLocaleString('en-US')}</Button>
+        ))}
+        <Button size="sm" variant="outline" onClick={() => setAmount(String(remaining))}>All remaining</Button>
+      </HStack>
+      <Button size="lg" onClick={() => pledge.mutate()} isDisabled={!amount || Boolean(error)} isLoading={pledge.isPending}>
+        {value > 0 && !error ? `Pledge ${money(value, project.currency)}` : 'Pledge'}
+      </Button>
+      <Text fontSize="xs" color="text.muted" lineHeight="tall">
+        A pledge is a commitment. RootRise confirms each payment with its transfer reference before it counts, and refunds paid
+        pledges if the project does not reach its goal.
+      </Text>
+    </VStack>
+  );
+}
 
-          {/* Project Header */}
-          <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={8} w="full">
-            {/* Project Image */}
+export default function ProjectPage() {
+  const { id } = useParams<{ id: string }>();
+  const { token } = useAuth();
+  const { data: project, isLoading, error } = useQuery({ queryKey: ['project', id, token], queryFn: () => api.project(id, token) });
+  const { data: events } = useQuery({
+    queryKey: ['project-events', id],
+    queryFn: () => api.auditEvents({ entityType: 'Project', entityId: id }),
+    enabled: Boolean(project),
+  });
+  // Pledge events carry the project id in their data
+  const { data: pledgeEvents } = useQuery({
+    queryKey: ['pledge-events'],
+    queryFn: () => api.auditEvents({ entityType: 'Pledge', limit: '500' }),
+    enabled: Boolean(project),
+  });
+  const { data: related } = useQuery({
+    queryKey: ['projects', 'APPROVED', project?.country],
+    queryFn: () => api.projects({ status: 'APPROVED', country: project!.country }),
+    enabled: Boolean(project),
+  });
+  const toast = useToast();
+  const copyLink = () => {
+    navigator.clipboard?.writeText(window.location.href).then(
+      () => toast({ status: 'success', title: 'Link copied', duration: 2000 }),
+      () => toast({ status: 'warning', title: 'Could not copy the link' }),
+    );
+  };
+
+  if (isLoading) return <SiteLayout><Loading /></SiteLayout>;
+  if (error || !project) {
+    return (
+      <SiteLayout>
+        <Container maxW="3xl" py={20}>
+          <EmptyState title="Project not found" description="It may not exist, or it is not public yet." action={<Button as={NextLink} href="/projects">All projects</Button>} />
+        </Container>
+      </SiteLayout>
+    );
+  }
+
+  const open = project.status === 'APPROVED' && !isPast(project.deadline);
+
+  return (
+    <SiteLayout>
+      <Box position="relative" bg="brand.900" overflow="hidden">
+        <TopoPattern />
+        <Container maxW="7xl" pt={{ base: 8, md: 10 }} pb={{ base: 10, md: 14 }} position="relative">
+          <Button as={NextLink} href={`/projects?country=${project.country}`} variant="ghost" size="sm" leftIcon={<Icon as={LuArrowLeft} />} ml={-3} mb={6} color="ink.200" _hover={{ bg: 'whiteAlpha.100' }}>
+            Projects in {countryName(project.country)}
+          </Button>
+          <Grid templateColumns={{ base: '1fr', lg: '1.3fr 0.7fr' }} gap={10} alignItems="center">
             <Box>
-              <Image
-                src={`https://images.unsplash.com/photo-${1500595046743 + projectId}-cd271d694d30?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80`}
-                alt={project.title}
-                borderRadius="xl"
-                w="full"
-                h="400px"
-                objectFit="cover"
-                fallbackSrc="https://via.placeholder.com/800x400/68D391/FFFFFF?text=Farm+Project"
-              />
+              <HStack spacing={3} mb={4}>
+                <Badge colorScheme={PROJECT_STATUS[project.status].color} variant="solid">{PROJECT_STATUS[project.status].label}</Badge>
+                <Text fontSize="sm" color="ink.300" className="tabular">Project No. {project.number}</Text>
+              </HStack>
+              <Heading as="h1" fontSize={{ base: '3xl', md: '5xl' }} color="white">{project.title}</Heading>
+              <HStack spacing={5} mt={5} color="ink.200" fontSize="sm" flexWrap="wrap" rowGap={2}>
+                <HStack spacing={2}><Flag code={project.country} size={5} /><Text>{project.farmer.firstName}{project.farmer.location ? `, ${project.farmer.location}` : ''}, {countryName(project.country)}</Text></HStack>
+                <HStack spacing={1.5}><Icon as={LuShieldCheck} color="ochre.300" /><Text>Verified farmer</Text></HStack>
+                <HStack spacing={1.5}><Icon as={LuCalendar} /><Text>{isPast(project.deadline) ? 'Closed' : 'Closes'} {formatDate(project.deadline)}</Text></HStack>
+                <HStack spacing={1.5}><Icon as={LuUsers} /><Text>{project.totals.backers} {project.totals.backers === 1 ? 'backer' : 'backers'}</Text></HStack>
+              </HStack>
+            </Box>
+            <Box display={{ base: 'none', lg: 'block' }} h="220px" borderRadius="2xl" overflow="hidden" border="1px solid" borderColor="whiteAlpha.200" boxShadow="0 24px 60px rgba(0,0,0,0.35)">
+              <TerraceArt seed={project.id} w="full" h="full" />
+            </Box>
+          </Grid>
+          <Box mt={10} p={{ base: 4, md: 6 }} bg="whiteAlpha.50" border="1px solid" borderColor="whiteAlpha.100" borderRadius="2xl">
+            <LifecycleStepper status={project.status} dark />
+          </Box>
+        </Container>
+      </Box>
+
+      <Container maxW="7xl" py={{ base: 8, md: 12 }}>
+        <Grid templateColumns={{ base: '1fr', lg: '1fr 400px' }} gap={8} alignItems="start">
+          <VStack align="stretch" spacing={8}>
+            <Panel title="Funding" subtitle="Only confirmed payments count toward the goal." action={
+              <HStack spacing={4} fontSize="sm" color="text.muted" flexShrink={0}>
+                <HStack spacing={1.5}><Icon as={LuUsers} /><Text>{project.totals.backers} backers</Text></HStack>
+                {project.status === 'APPROVED' && <HStack spacing={1.5} color="ochre.600" fontWeight={600}><Icon as={LuClock} /><Text>{daysLeft(project.deadline)} days left</Text></HStack>}
+              </HStack>
+            }>
+              <FundingRing paid={project.totals.paid} pledged={project.totals.pledged} goal={project.fundingGoal} currency={project.currency} />
+            </Panel>
+
+            {/* The farmer's own words, set as a story */}
+            <Box position="relative" borderRadius="2xl" overflow="hidden" bg="bg.surface" border="1px solid" borderColor="border.subtle">
+              <Box position="absolute" left={0} top={0} bottom={0} w="6px" bgGradient="linear(to-b, ochre.400, brand.500)" />
+              <Box py={{ base: 6, md: 9 }} pr={{ base: 6, md: 9 }} pl={{ base: 10, md: 14 }}>
+                <HStack spacing={3} mb={5}>
+                  <IconTile icon={LuQuote} tone="ochre" />
+                  <Box>
+                    <Heading size="md">What the funds are for</Heading>
+                    <Text fontSize="sm" color="text.muted">In {project.farmer.firstName}’s words, as submitted</Text>
+                  </Box>
+                </HStack>
+                <Text fontFamily="heading" fontSize={{ base: 'xl', md: '2xl' }} lineHeight={1.45} color="text.primary" whiteSpace="pre-line" letterSpacing="-0.01em">
+                  {project.description}
+                </Text>
+                {project.reviewNote && (
+                  <HStack align="start" spacing={3} mt={7} p={4} borderRadius="xl" bg="brand.50">
+                    <Icon as={LuLandmark} color="brand.700" mt={0.5} />
+                    <Box>
+                      <Text fontSize="xs" fontWeight={700} letterSpacing="0.08em" textTransform="uppercase" color="brand.700">Reviewer note</Text>
+                      <Text mt={1}>{project.reviewNote}</Text>
+                    </Box>
+                  </HStack>
+                )}
+              </Box>
             </Box>
 
-            {/* Project Info */}
-            <VStack spacing={6} align="start">
-              <VStack spacing={3} align="start" w="full">
-                <HStack justify="space-between" w="full">
-                  <Badge colorScheme={projectStatus?.color} size="lg" px={3} py={1}>
-                    {projectStatus?.status}
-                  </Badge>
-                  <HStack spacing={1} fontSize="sm" color="gray.500">
-                    <CalendarIcon w={4} h={4} />
-                    <Text>
-                      {daysLeft > 0 ? `${daysLeft} days left` : 'Expired'}
-                    </Text>
-                  </HStack>
-                </HStack>
+            <Panel>
+              <HStack justify="space-between" mb={6} align="start">
+                <VStack align="start" spacing={1}>
+                  <Heading size="md">Public history</Heading>
+                  <Text fontSize="sm" color="text.muted">Every step, sealed in the tamper-evident log.</Text>
+                </VStack>
+                <Button as={NextLink} href="/verify" size="sm" variant="outline">Verify the log</Button>
+              </HStack>
+              {events && events.length > 0 ? <AuditTimeline events={events} /> : <Text color="text.muted" fontSize="sm">No events yet.</Text>}
+            </Panel>
+          </VStack>
 
-                <Heading fontSize="3xl" color="gray.800">
-                  {project.title || `Agricultural Project #${projectId}`}
-                </Heading>
-
-                <HStack spacing={2} fontSize="md" color="gray.600">
-                  <StarIcon w={4} h={4} />
-                  <Text>Rwanda</Text>
-                </HStack>
-              </VStack>
-
-              {/* Progress */}
-              <Box w="full">
-                <HStack justify="space-between" mb={3}>
-                  <Text fontSize="lg" fontWeight="bold" color="gray.800">
-                    Funding Progress
-                  </Text>
-                  <Text fontSize="lg" fontWeight="bold" color="brand.500">
-                    {progress.toFixed(1)}%
-                  </Text>
-                </HStack>
-                
-                <Progress
-                  value={progress}
-                  colorScheme="brand"
-                  borderRadius="full"
-                  size="lg"
-                  bg="gray.200"
-                />
-                
-                <HStack justify="space-between" mt={3}>
-                  <Text fontSize="lg" color="gray.600">
-                    ${formatUSDC(project.amountRaised)} raised
-                  </Text>
-                  <Text fontSize="lg" fontWeight="bold" color="gray.800">
-                    ${formatUSDC(project.goal)} goal
-                  </Text>
-                </HStack>
-              </Box>
-
-              {/* Farmer Info */}
-              <Card w="full" bg={cardBg}>
-                <CardBody>
-                  <HStack spacing={4}>
-                    <Avatar
-                      size="md"
-                      name={project.farmer}
-                      bg="brand.500"
-                      color="white"
-                    />
-                    <VStack spacing={1} align="start" flex={1}>
-                      <Text fontSize="md" fontWeight="bold" color="gray.800">
-                        Verified Farmer
-                      </Text>
-                      <Text fontSize="sm" color="gray.600">
-                        {project.farmer?.slice(0, 10)}...{project.farmer?.slice(-8)}
-                      </Text>
-                      <Badge colorScheme="green" size="sm">
-                        <CheckIcon w={2} h={2} mr={1} />
-                        Verified by RootRise
-                      </Badge>
-                    </VStack>
-                  </HStack>
-                </CardBody>
-              </Card>
-
-              {/* Contribute Button */}
-              {isConnected && project.isOpen && progress < 100 && daysLeft > 0 && (
-                <Button
-                  colorScheme="brand"
-                  size="lg"
-                  w="full"
-                  onClick={onContributeOpen}
-                >
-                  Contribute to This Project
-                </Button>
-              )}
-            </VStack>
-          </SimpleGrid>
-
-          {/* Project Stats */}
-          <SimpleGrid columns={{ base: 2, md: 4 }} spacing={6} w="full">
-            <Stat bg={cardBg} p={6} borderRadius="xl" textAlign="center">
-              <StatNumber fontSize="2xl" color="brand.500">
-                ${formatUSDC(project.amountRaised)}
-              </StatNumber>
-              <StatLabel>Amount Raised</StatLabel>
-            </Stat>
-
-            <Stat bg={cardBg} p={6} borderRadius="xl" textAlign="center">
-              <StatNumber fontSize="2xl" color="blue.500">
-                {daysLeft}
-              </StatNumber>
-              <StatLabel>Days Remaining</StatLabel>
-            </Stat>
-
-            <Stat bg={cardBg} p={6} borderRadius="xl" textAlign="center">
-              <StatNumber fontSize="2xl" color="purple.500">
-                {userContribution ? formatUSDC(userContribution) : '0'}
-              </StatNumber>
-              <StatLabel>Your Contribution</StatLabel>
-            </Stat>
-
-            <Stat bg={cardBg} p={6} borderRadius="xl" textAlign="center">
-              <StatNumber fontSize="2xl" color="orange.500">
-                {formatDistanceToNow(new Date(Number(project.createdAt) * 1000))}
-              </StatNumber>
-              <StatLabel>Created</StatLabel>
-            </Stat>
-          </SimpleGrid>
-
-          {/* Project Description */}
-          <Card w="full" bg={cardBg}>
-            <CardHeader>
-              <Heading fontSize="xl">Project Description</Heading>
-            </CardHeader>
-            <CardBody pt={0}>
-              <Text color="gray.600" lineHeight="tall">
-                This agricultural project aims to improve farming productivity and support rural 
-                communities in Rwanda. The farmer has been verified by our team and has demonstrated 
-                a clear plan for utilizing the funds effectively.
-                <br /><br />
-                The project includes modern farming techniques, quality seeds, fertilizers, and 
-                equipment necessary to increase crop yield and ensure food security. Your contribution 
-                will directly impact the farmer's livelihood and the local community's well-being.
-                <br /><br />
-                All funds are held in a smart contract and will be automatically released to the 
-                farmer once the funding goal is reached and the project deadline has passed.
-              </Text>
-            </CardBody>
-          </Card>
-
-          {/* Warning for non-connected users */}
-          {!isConnected && (
-            <Alert status="info" borderRadius="xl">
-              <AlertIcon />
-              <AlertDescription>
-                Connect your wallet to contribute to this project and track your impact.
-              </AlertDescription>
-            </Alert>
-          )}
-        </VStack>
-      </Container>
-
-      {/* Contribute Modal */}
-      <Modal isOpen={isContributeOpen} onClose={onContributeClose} isCentered>
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>Contribute to Project</ModalHeader>
-          <ModalCloseButton />
-          <ModalBody>
-            <VStack spacing={4}>
-              <Text color="gray.600" textAlign="center">
-                Your contribution will be held securely in a smart contract and automatically 
-                released to the farmer when the funding goal is met.
-              </Text>
-
-              <Box w="full">
-                <Text fontSize="sm" color="gray.600" mb={2}>
-                  Your USDC Balance: {usdcBalance ? formatUSDC(usdcBalance) : '0'} USDC
-                </Text>
-                <InputGroup size="lg">
-                  <Input
-                    placeholder="0.00"
-                    value={contributeAmount}
-                    onChange={(e) => setContributeAmount(e.target.value)}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                  />
-                  <InputRightAddon>USDC</InputRightAddon>
-                </InputGroup>
-              </Box>
-
-              {needsApproval && (
-                <Alert status="info" borderRadius="md">
+          <VStack position={{ lg: 'sticky' }} top={24} align="stretch" spacing={6}>
+            <Panel boxShadow={open ? 'soft' : undefined} borderTop={open ? '4px solid' : undefined} borderTopColor="ochre.400">
+              {open ? (
+                <PledgeBox project={project} />
+              ) : (
+                <Alert status={project.status === 'FAILED' ? 'warning' : 'info'} variant="subtle">
                   <AlertIcon />
-                  <AlertDescription fontSize="sm">
-                    You need to approve USDC spending first, then contribute.
-                  </AlertDescription>
+                  <Text fontSize="sm">
+                    {project.status === 'PENDING' && 'This project is being reviewed and is not open yet.'}
+                    {project.status === 'APPROVED' && 'The deadline has passed. An administrator will close this project.'}
+                    {project.status === 'FUNDED' && 'Fully funded. Funds are being sent to the farmer.'}
+                    {project.status === 'COMPLETED' && `Funds were delivered to the farmer${project.releasedAt ? ` on ${formatDate(project.releasedAt)}` : ''}.`}
+                    {project.status === 'FAILED' && 'This project closed without reaching its goal. Paid pledges are being refunded.'}
+                    {project.status === 'REJECTED' && 'This project was not approved.'}
+                  </Text>
                 </Alert>
               )}
-            </VStack>
-          </ModalBody>
+            </Panel>
 
-          <ModalFooter>
-  <Button variant="ghost" mr={3} onClick={onContributeClose}>
-    Cancel
-  </Button>
-  <Button
-    colorScheme="brand"
-    onClick={handleContribute}
-    isLoading={isApproving || isContributing}
-    loadingText={needsApproval ? 'Approving...' : 'Contributing...'}
-    disabled={
-      !contributeAmount || 
-      parseFloat(contributeAmount) <= 0 ||
-      (usdcBalance ? parseFloat(contributeAmount) > parseFloat(formatUSDC(usdcBalance)) : false)
-    }
-  >
-    {needsApproval ? 'Approve USDC' : 'Contribute'}
-  </Button>
-</ModalFooter>
-        </ModalContent>
-      </Modal>
+            <Panel title="About the farmer">
+              <HStack spacing={4} mb={4}>
+                <Flex w={14} h={14} borderRadius="2xl" bg="brand.700" align="center" justify="center" flexShrink={0}>
+                  <Text fontFamily="heading" fontSize="2xl" color="ochre.200">{project.farmer.firstName.charAt(0)}</Text>
+                </Flex>
+                <Box>
+                  <Text fontWeight={700} fontSize="lg">{project.farmer.firstName}</Text>
+                  <HStack spacing={2} fontSize="sm" color="text.muted">
+                    <Flag code={project.country} size={4} />
+                    <Text>{project.farmer.location ? `${project.farmer.location}, ` : ''}{countryName(project.country)}</Text>
+                  </HStack>
+                </Box>
+              </HStack>
+              <HStack spacing={2} p={3} borderRadius="lg" bg="brand.50" fontSize="sm" color="brand.800">
+                <Icon as={LuShieldCheck} />
+                <Text>Verified by RootRise. Contact details stay private.</Text>
+              </HStack>
+            </Panel>
 
-      <Footer />
-    </Box>
+            <Panel title="Why you can trust this project">
+              <TrustPanel
+                projectEvents={events ?? []}
+                pledgeEvents={(pledgeEvents ?? []).filter((e) => (e.data as { projectId?: string }).projectId === project.id)}
+              />
+            </Panel>
+
+            <Button variant="outline" leftIcon={<Icon as={LuShare2} />} onClick={copyLink}>Copy link to share</Button>
+          </VStack>
+        </Grid>
+
+        {related && related.filter((p) => p.id !== project.id).length > 0 && (
+          <Box mt={16}>
+            <HStack justify="space-between" mb={6}>
+              <HStack spacing={3}>
+                <Flag code={project.country} size={6} />
+                <Heading size="lg">More projects in {countryName(project.country)}</Heading>
+              </HStack>
+              <Button as={NextLink} href={`/projects?country=${project.country}`} variant="outline" size="sm">See all</Button>
+            </HStack>
+            <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+              {related.filter((p) => p.id !== project.id).slice(0, 3).map((p) => <ProjectCard key={p.id} project={p} />)}
+            </SimpleGrid>
+          </Box>
+        )}
+      </Container>
+    </SiteLayout>
   );
 }

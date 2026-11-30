@@ -1,225 +1,164 @@
 "use client";
-import { HamburgerIcon } from "@chakra-ui/icons";
+import NextLink from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useAccount } from "wagmi";
-import { WalletConnectButton } from "@/components/WalletConnect";
-
+import { LuLayoutDashboard, LuLogOut, LuMenu } from "react-icons/lu";
 import {
+  Avatar,
   Box,
-  Flex,
-  HStack,
-  VStack,
-  Text,
   Button,
-  IconButton,
+  Container,
   Drawer,
   DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
   DrawerHeader,
   DrawerOverlay,
-  DrawerContent,
-  DrawerCloseButton,
+  Flex,
+  HStack,
+  Icon,
+  IconButton,
+  Link,
+  Menu,
+  MenuButton,
+  MenuDivider,
+  MenuItem,
+  MenuList,
+  Text,
   useDisclosure,
-  Container,
-  useColorModeValue,
-} from '@chakra-ui/react';
+  VStack,
+} from "@chakra-ui/react";
+import { Logo } from "@/components/Logo";
+import { useAuth } from "@/context/AuthContext";
+import { ROLE_LABEL, roleHome } from "@/lib/format";
+
+const NAV_ITEMS = [
+  { label: 'Projects', href: '/projects' },
+  { label: 'How it works', href: '/how-it-works' },
+  { label: 'Verify records', href: '/verify' },
+  { label: 'About', href: '/about' },
+];
 
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const { isConnected } = useAccount(); // Use actual wallet connection status
+  const { profile, logout, isLoading } = useAuth();
 
-  const bg = useColorModeValue('white', 'gray.800');
-  const borderColor = useColorModeValue('gray.200', 'gray.600');
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const home = profile ? roleHome(profile.role) : '/dashboard';
 
-  const navItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Projects', href: '/projects' },
-    { label: 'How It Works', href: '/how-it-works' },
-    { label: 'About', href: '/about' },
-    ...(isConnected ? [{ label: 'Dashboard', href: '/dashboard' }] : []),
-  ];
-
-  const isActive = (href: string) => {
-    if (href === '/') return pathname === '/';
-    return pathname.startsWith(href);
+  const signOut = () => {
+    logout();
+    router.push('/');
   };
 
   return (
     <Box
-      bg={bg}
-      borderBottom="1px"
-      borderColor={borderColor}
+      as="header"
       position="sticky"
       top={0}
       zIndex={1000}
-      backdropFilter="blur(10px)"
-      opacity={0.9}
+      bg="rgba(250, 248, 244, 0.85)"
+      backdropFilter="saturate(180%) blur(12px)"
+      borderBottom="1px solid"
+      borderColor="border.subtle"
     >
       <Container maxW="7xl">
-        <Flex h={16} alignItems="center" justifyContent="space-between">
-          {/* Logo */}
-          <HStack
-            spacing={3}
-            cursor="pointer"
-            onClick={() => router.push('/')}
-            _hover={{ opacity: 0.8 }}
-            transition="opacity 0.2s"
-          >
-            <Box
-              w={10}
-              h={10}
-              bg="brand.500"
-              borderRadius="lg"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              color="white"
-              fontWeight="bold"
-              fontSize="lg"
-            >
-              R
-            </Box>
-            <VStack spacing={0} align="start">
-              <Text
-                fontSize="xl"
-                fontWeight="bold"
-                color="brand.500"
-                lineHeight="none"
-              >
-                RootRise
-              </Text>
-              <Text fontSize="xs" color="gray.500" lineHeight="none">
-                Agricultural Finance
-              </Text>
-            </VStack>
-          </HStack>
+        <Flex h={16} align="center" justify="space-between">
+          <Link as={NextLink} href="/" _hover={{ textDecoration: 'none' }} aria-label="RootRise home">
+            <Logo />
+          </Link>
 
-          {/* Desktop Navigation */}
-          <HStack spacing={8} display={{ base: 'none', md: 'flex' }}>
-            {navItems.map((item) => (
-              <Button
+          <HStack as="nav" spacing={1} display={{ base: 'none', md: 'flex' }}>
+            {NAV_ITEMS.map((item) => (
+              <Link
                 key={item.href}
-                variant="ghost"
-                size="sm"
-                color={isActive(item.href) ? 'brand.500' : 'gray.600'}
-                fontWeight={isActive(item.href) ? 'bold' : 'medium'}
-                _hover={{ color: 'brand.500', bg: 'brand.50' }}
-                onClick={() => router.push(item.href)}
+                as={NextLink}
+                href={item.href}
+                px={3.5}
+                py={2}
+                borderRadius="full"
+                fontSize="sm"
+                fontWeight={600}
+                color={isActive(item.href) ? 'brand.800' : 'text.secondary'}
+                bg={isActive(item.href) ? 'brand.50' : 'transparent'}
+                _hover={{ color: 'brand.800', textDecoration: 'none', bg: 'bg.subtle' }}
               >
                 {item.label}
-              </Button>
+              </Link>
             ))}
           </HStack>
 
-          {/* Right Side */}
-          <HStack spacing={4}>
-            {/* Wallet Connect - Desktop */}
-            <Box display={{ base: 'none', md: 'block' }}>
-              <WalletConnectButton />
-            </Box>
-
-            {/* Mobile Menu Button */}
+          <HStack spacing={2}>
+            {!isLoading && !profile && (
+              <HStack spacing={2} display={{ base: 'none', md: 'flex' }}>
+                <Button as={NextLink} href="/login" variant="ghost" size="sm" color="text.primary">Sign in</Button>
+                <Button as={NextLink} href="/register" size="sm">Get started</Button>
+              </HStack>
+            )}
+            {profile && (
+              <Menu placement="bottom-end">
+                <MenuButton as={Button} variant="ghost" size="sm" px={2} display={{ base: 'none', md: 'inline-flex' }}>
+                  <HStack spacing={2}>
+                    <Avatar size="xs" name={`${profile.firstName} ${profile.lastName}`} bg="brand.700" color="white" />
+                    <Text fontSize="sm" color="text.primary">{profile.firstName}</Text>
+                  </HStack>
+                </MenuButton>
+                <MenuList borderRadius="xl" borderColor="border.subtle" boxShadow="soft" py={2}>
+                  <Box px={3} pb={2}>
+                    <Text fontWeight={600} fontSize="sm">{profile.firstName} {profile.lastName}</Text>
+                    <Text fontSize="xs" color="text.muted">{ROLE_LABEL[profile.role]}</Text>
+                  </Box>
+                  <MenuDivider />
+                  <MenuItem icon={<Icon as={LuLayoutDashboard} />} onClick={() => router.push(home)} fontSize="sm">My workspace</MenuItem>
+                  <MenuItem icon={<Icon as={LuLogOut} />} onClick={signOut} fontSize="sm">Sign out</MenuItem>
+                </MenuList>
+              </Menu>
+            )}
             <IconButton
               display={{ base: 'flex', md: 'none' }}
               onClick={onOpen}
               variant="ghost"
               aria-label="Open menu"
-              icon={<HamburgerIcon />}
+              icon={<Icon as={LuMenu} boxSize={5} />}
             />
           </HStack>
         </Flex>
       </Container>
 
-      {/* Mobile Drawer */}
       <Drawer isOpen={isOpen} placement="right" onClose={onClose}>
         <DrawerOverlay />
-        <DrawerContent>
+        <DrawerContent bg="bg.canvas">
           <DrawerCloseButton />
-          <DrawerHeader>
-            <HStack spacing={3}>
-              <Box
-                w={8}
-                h={8}
-                bg="brand.500"
-                borderRadius="md"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                color="white"
-                fontWeight="bold"
-              >
-                R
-              </Box>
-              <Text fontSize="lg" fontWeight="bold" color="brand.500">
-                RootRise
-              </Text>
-            </HStack>
-          </DrawerHeader>
-
+          <DrawerHeader><Logo /></DrawerHeader>
           <DrawerBody>
-            <VStack spacing={4} align="stretch">
-              {navItems.map((item) => (
+            <VStack align="stretch" spacing={1}>
+              {NAV_ITEMS.map((item) => (
                 <Button
                   key={item.href}
-                  variant={isActive(item.href) ? 'solid' : 'ghost'}
-                  colorScheme={isActive(item.href) ? 'brand' : undefined}
+                  as={NextLink}
+                  href={item.href}
+                  onClick={onClose}
+                  variant="ghost"
                   justifyContent="flex-start"
-                  onClick={() => {
-                    router.push(item.href);
-                    onClose();
-                  }}
+                  color={isActive(item.href) ? 'brand.800' : 'text.primary'}
                 >
                   {item.label}
                 </Button>
               ))}
-
-              {/* Wallet Connect Mobile */}
               <Box pt={4}>
-                <WalletConnectButton />
+                {profile ? (
+                  <VStack align="stretch" spacing={2}>
+                    <Button as={NextLink} href={home} onClick={onClose}>My workspace</Button>
+                    <Button variant="outline" onClick={() => { onClose(); signOut(); }}>Sign out</Button>
+                  </VStack>
+                ) : (
+                  <VStack align="stretch" spacing={2}>
+                    <Button as={NextLink} href="/register" onClick={onClose}>Get started</Button>
+                    <Button as={NextLink} href="/login" onClick={onClose} variant="outline">Sign in</Button>
+                  </VStack>
+                )}
               </Box>
-
-              {/* Quick Actions */}
-              {isConnected && (
-                <VStack spacing={3} pt={6} align="stretch">
-                  <Text fontSize="sm" color="gray.600" fontWeight="bold">
-                    Quick Actions:
-                  </Text>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    colorScheme="brand"
-                    onClick={() => {
-                      router.push('/projects');
-                      onClose();
-                    }}
-                  >
-                    Browse Projects
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    colorScheme="blue"
-                    onClick={() => {
-                      router.push('/dashboard');
-                      onClose();
-                    }}
-                  >
-                    My Dashboard
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    colorScheme="green"
-                    onClick={() => {
-                      router.push('/farmers/apply');
-                      onClose();
-                    }}
-                  >
-                    Apply as Farmer
-                  </Button>
-                </VStack>
-              )}
             </VStack>
           </DrawerBody>
         </DrawerContent>

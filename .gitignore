@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Hardhat build output
+/artifacts
+/cache
+/typechain-types
+/coverage
+!.env.example
+/deployments/localhost.json

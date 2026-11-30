@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RootRise Africa Technologies - web app
 
-## Getting Started
+Verified funding for farmers across Africa. Field agents bring farmers on board without a smartphone, administrators and
+government officials review every farmer and project, investors pledge, and every decision is written to a public,
+tamper-evident log anchored on a blockchain.
 
-First, run the development server:
+This repo holds the Next.js web app and the `RootRiseAnchor` contract. The API, database and audit log live in
+[`rootrise_backend`](https://github.com/Joshua-Coded/rootrise_backend).
+
+## Pages
+
+| Route | Who | What |
+| --- | --- | --- |
+| `/` | Everyone | Landing page with live platform numbers |
+| `/projects`, `/projects/[id]` | Everyone | Approved projects, funding progress, public history; investors pledge here |
+| `/verify` | Everyone | Re-checks the whole audit chain and its blockchain anchors |
+| `/how-it-works`, `/about` | Everyone | How the platform works, mission and roadmap |
+| `/register`, `/login` | Farmers, investors | Self-service accounts |
+| `/dashboard` | Investors, farmers | Pledges and payments, or verification and funding requests |
+| `/agent` | Field agents | Register farmers with consent, apply and request funding for them |
+| `/admin` | Administrators, officials | Verification queue, project decisions, payments, accounts, anchoring |
+
+## Run it locally
+
+Start the backend first (see its README), then:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## The anchor contract
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`contracts/RootRiseAnchor.sol` stores the head hash of the backend's audit chain at increasing sequence numbers. Only
+the publisher (the backend's key) can anchor, anchors are never overwritten, and the owner can replace a compromised
+publisher.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test               # contract tests
+npm run node           # local chain (separate terminal)
+npm run deploy:local   # prints the ANCHOR_* values for the backend .env
+```
 
-## Learn More
+For Sepolia, set `SEPOLIA_URL`, `PRIVATE_KEY` (owner) and `ANCHOR_PUBLISHER` in `.env`, then `npm run deploy:sepolia`.
 
-To learn more about Next.js, take a look at the following resources:
+## Design
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Chakra UI with a custom theme in `src/lib/theme.ts`: Fraunces for headings, Inter for text, and a palette taken from
+African hill farms (terrace green, ochre, earth, warm paper).

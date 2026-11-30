@@ -1,193 +1,244 @@
-import { extendTheme } from "@chakra-ui/react";
+import { extendTheme, ThemeConfig } from "@chakra-ui/react";
 
-// Remove the ThemeConfig import - it's not needed for basic theme setup
-const config = {
+// lib/theme.ts - RootRise design system
+// Palette taken from African hill farms: terrace green, ochre, earth and a warm paper background.
+
+const config: ThemeConfig = {
   initialColorMode: 'light',
-  useSystemColorMode: true,
+  useSystemColorMode: false,
 };
 
 const colors = {
+  // Terrace green - primary actions, headings on light backgrounds
   brand: {
-    50: '#e6f7f0',
-    100: '#b3e8d1',
-    200: '#80d9b2',
-    300: '#4dca93',
-    400: '#1abb74',
-    500: '#2E8B57', // Primary Forest Green
-    600: '#267a4e',
-    700: '#1e6945',
-    800: '#16583c',
-    900: '#0e4733',
+    50: '#EEF5F0',
+    100: '#D5E7DB',
+    200: '#ADCFB9',
+    300: '#7FB291',
+    400: '#4F906A',
+    500: '#2F7350',
+    600: '#235D40',
+    700: '#1B4A33',
+    800: '#143826',
+    900: '#0C2418',
   },
-  secondary: {
-    50: '#e6f3ff',
-    100: '#b3d9ff',
-    200: '#80bfff',
-    300: '#4da6ff',
-    400: '#1a8cff',
-    500: '#1E90FF', // Sky Blue
-    600: '#1a7ae6',
-    700: '#1664cc',
-    800: '#124eb3',
-    900: '#0e3899',
+  // Ochre - highlights and calls to attention, used sparingly
+  ochre: {
+    50: '#FDF6EA',
+    100: '#F9E6C6',
+    200: '#F2CD8E',
+    300: '#E9B25A',
+    400: '#DE9A35',
+    500: '#C9801D',
+    600: '#A66615',
+    700: '#804E12',
+    800: '#5C380E',
+    900: '#3A2309',
   },
-  accent: {
-    50: '#fffbf0',
-    100: '#fff2cc',
-    200: '#ffe999',
-    300: '#ffe066',
-    400: '#ffd733',
-    500: '#FFD700', // Golden Yellow
-    600: '#e6c200',
-    700: '#ccad00',
-    800: '#b39900',
-    900: '#998400',
+  // Earth - secondary accents
+  earth: {
+    50: '#F7F1EC',
+    100: '#EADBCF',
+    300: '#BF9675',
+    500: '#8A5A3B',
+    700: '#5A3824',
   },
-  success: {
-    50: '#f0fff4',
-    100: '#c6f6d5',
-    200: '#9ae6b4',
-    300: '#68d391',
-    400: '#48bb78',
-    500: '#32CD32', // Lime Green
-    600: '#2bb728',
-    700: '#24a01e',
-    800: '#1d8914',
-    900: '#16720a',
+  // Warm neutrals for text, borders and surfaces
+  ink: {
+    50: '#FAF8F4',
+    100: '#F3EFE7',
+    200: '#E6E0D4',
+    300: '#CFC7B8',
+    400: '#A39B8C',
+    500: '#7A7366',
+    600: '#5B554A',
+    700: '#3F3A32',
+    800: '#2A2721',
+    900: '#1A1814',
   },
-  gray: {
-    50: '#F7FAFC',
-    100: '#EDF2F7',
-    200: '#E2E8F0',
-    300: '#CBD5E0',
-    400: '#A0AEC0',
-    500: '#718096',
-    600: '#4A5568',
-    700: '#2D3748',
-    800: '#1A202C',
-    900: '#171923',
+};
+
+const semanticTokens = {
+  colors: {
+    'bg.canvas': 'ink.50',
+    'bg.surface': 'white',
+    'bg.subtle': 'ink.100',
+    'bg.inverse': 'brand.900',
+    'text.primary': 'ink.900',
+    'text.secondary': 'ink.600',
+    'text.muted': 'ink.500',
+    'text.inverse': 'ink.50',
+    'border.subtle': 'ink.200',
+    'border.strong': 'ink.300',
+    accent: 'ochre.500',
   },
 };
 
 const fonts = {
-  heading: 'Inter, sans-serif',
-  body: 'Inter, sans-serif',
+  heading: 'var(--font-display), Georgia, serif',
+  body: 'var(--font-body), system-ui, sans-serif',
+  mono: 'ui-monospace, SFMono-Regular, Menlo, monospace',
 };
 
 const components = {
+  Heading: {
+    baseStyle: {
+      color: 'text.primary',
+      fontWeight: 500,
+      letterSpacing: '-0.02em',
+      lineHeight: 1.1,
+      // Even line lengths, so big headlines never end on a single orphaned word
+      textWrap: 'balance',
+    },
+  },
+  Text: {
+    baseStyle: { color: 'inherit' },
+  },
   Button: {
     baseStyle: {
-      fontWeight: 'semibold',
-      borderRadius: 'lg',
-    },
-    variants: {
-      solid: {
-        bg: 'brand.500',
-        color: 'white',
-        _hover: {
-          bg: 'brand.600',
-          transform: 'translateY(-2px)',
-          boxShadow: 'lg',
-        },
-        _active: {
-          bg: 'brand.700',
-          transform: 'translateY(0)',
-        },
-        transition: 'all 0.2s',
-      },
-      outline: {
-        borderColor: 'brand.500',
-        color: 'brand.500',
-        _hover: {
-          bg: 'brand.50',
-          transform: 'translateY(-1px)',
-        },
-      },
-      ghost: {
-        color: 'brand.500',
-        _hover: {
-          bg: 'brand.50',
-        },
-      },
+      fontWeight: 600,
+      borderRadius: 'full',
+      letterSpacing: '-0.005em',
     },
     sizes: {
-      lg: {
-        h: 12,
-        px: 8,
-        fontSize: 'lg',
+      lg: { h: 14, px: 8, fontSize: 'md' },
+      md: { h: '44px', px: 6, fontSize: 'sm' },
+      sm: { h: 9, px: 4, fontSize: 'sm' },
+    },
+    variants: {
+      solid: (props: { colorScheme: string }) =>
+        props.colorScheme === 'brand'
+          ? {
+              bg: 'brand.700',
+              color: 'white',
+              _hover: { bg: 'brand.800', _disabled: { bg: 'brand.700' } },
+              _active: { bg: 'brand.900' },
+            }
+          : {},
+      outline: (props: { colorScheme: string }) =>
+        props.colorScheme === 'brand'
+          ? { borderColor: 'border.strong', color: 'text.primary', bg: 'bg.surface', _hover: { bg: 'bg.subtle' } }
+          : {},
+      accent: {
+        bg: 'ochre.400',
+        color: 'ink.900',
+        _hover: { bg: 'ochre.300' },
+        _active: { bg: 'ochre.500' },
+      },
+      light: {
+        bg: 'white',
+        color: 'brand.800',
+        _hover: { bg: 'ink.100' },
       },
     },
+    defaultProps: { colorScheme: 'brand' },
   },
   Card: {
     baseStyle: {
       container: {
-        borderRadius: 'xl',
-        boxShadow: 'sm',
+        bg: 'bg.surface',
+        borderRadius: '2xl',
         border: '1px solid',
-        borderColor: 'gray.200',
-        _hover: {
-          boxShadow: 'md',
-          transform: 'translateY(-2px)',
-        },
-        transition: 'all 0.2s',
+        borderColor: 'border.subtle',
+        boxShadow: 'none',
       },
     },
   },
   Input: {
     variants: {
-      filled: {
+      outline: {
         field: {
-          bg: 'gray.50',
-          borderRadius: 'lg',
-          _hover: {
-            bg: 'gray.100',
-          },
-          _focus: {
-            bg: 'white',
-            borderColor: 'brand.500',
-          },
+          bg: 'bg.surface',
+          borderColor: 'border.subtle',
+          borderRadius: 'xl',
+          _hover: { borderColor: 'border.strong' },
+          _focusVisible: { borderColor: 'brand.500', boxShadow: '0 0 0 1px var(--chakra-colors-brand-500)' },
         },
+        addon: { borderRadius: 'xl', bg: 'bg.subtle', borderColor: 'border.subtle', color: 'text.secondary' },
       },
     },
-    defaultProps: {
-      variant: 'filled',
+    defaultProps: { variant: 'outline' },
+  },
+  Select: {
+    variants: {
+      outline: {
+        field: { bg: 'bg.surface', borderColor: 'border.subtle', borderRadius: 'xl', _hover: { borderColor: 'border.strong' } },
+      },
     },
+  },
+  Textarea: {
+    variants: {
+      outline: {
+        bg: 'bg.surface',
+        borderColor: 'border.subtle',
+        borderRadius: 'xl',
+        _hover: { borderColor: 'border.strong' },
+        _focusVisible: { borderColor: 'brand.500', boxShadow: '0 0 0 1px var(--chakra-colors-brand-500)' },
+      },
+    },
+  },
+  FormLabel: {
+    baseStyle: { fontSize: 'sm', fontWeight: 600, color: 'text.primary', mb: 1.5 },
+  },
+  Badge: {
+    baseStyle: {
+      borderRadius: 'full',
+      px: 2.5,
+      py: 0.5,
+      textTransform: 'none',
+      fontWeight: 600,
+      fontSize: 'xs',
+      letterSpacing: 0,
+    },
+    defaultProps: { variant: 'subtle' },
   },
   Progress: {
     baseStyle: {
-      track: {
-        borderRadius: 'full',
-      },
-      filledTrack: {
-        borderRadius: 'full',
-        bgGradient: 'linear(to-r, brand.400, brand.600)',
-      },
+      track: { borderRadius: 'full', bg: 'ink.100' },
+      filledTrack: { borderRadius: 'full', bg: 'brand.500' },
     },
   },
-  Badge: {
+  Tabs: {
     variants: {
-      solid: {
-        bg: 'brand.500',
-        color: 'white',
-      },
-      outline: {
-        color: 'brand.500',
-        borderColor: 'brand.500',
+      line: {
+        tablist: { borderColor: 'border.subtle' },
+        tab: {
+          fontWeight: 600,
+          color: 'text.muted',
+          _selected: { color: 'brand.700', borderColor: 'brand.700' },
+        },
       },
     },
   },
-  Stat: {
-    baseStyle: {
-      container: {
-        bg: 'white',
-        p: 6,
-        borderRadius: 'xl',
-        border: '1px solid',
-        borderColor: 'gray.200',
-        _hover: {
-          boxShadow: 'md',
-        },
-        transition: 'all 0.2s',
+  Table: {
+    variants: {
+      simple: {
+        th: { color: 'text.muted', borderColor: 'border.subtle', textTransform: 'none', letterSpacing: 0, fontSize: 'xs', fontWeight: 600 },
+        td: { borderColor: 'border.subtle' },
+      },
+    },
+  },
+  Divider: {
+    baseStyle: { borderColor: 'border.subtle', opacity: 1 },
+  },
+  // Alerts in the brand palette instead of Chakra's default blue and orange
+  Alert: {
+    baseStyle: { container: { borderRadius: 'xl', fontSize: 'sm' } },
+    variants: {
+      subtle: (props: { status?: string }) => {
+        const tones: Record<string, { bg: string; border: string; icon: string }> = {
+          info: { bg: 'brand.50', border: 'brand.100', icon: 'brand.600' },
+          success: { bg: 'brand.50', border: 'brand.100', icon: 'brand.600' },
+          warning: { bg: 'ochre.50', border: 'ochre.100', icon: 'ochre.600' },
+          error: { bg: 'red.50', border: 'red.100', icon: 'red.500' },
+          loading: { bg: 'brand.50', border: 'brand.100', icon: 'brand.600' },
+        };
+        const tone = tones[props.status ?? 'info'] ?? tones.info;
+        return {
+          container: { bg: tone.bg, border: '1px solid', borderColor: tone.border, color: 'text.primary' },
+          icon: { color: tone.icon },
+          spinner: { color: tone.icon },
+        };
       },
     },
   },
@@ -195,36 +246,25 @@ const components = {
 
 const styles = {
   global: {
-    body: {
-      bg: 'gray.50',
-      color: 'gray.800',
+    'html, body': {
+      bg: 'bg.canvas',
+      color: 'text.primary',
+      WebkitFontSmoothing: 'antialiased',
     },
-    '*::placeholder': {
-      color: 'gray.400',
-    },
-    '*, *::before, &::after': {
-      borderColor: 'gray.200',
-    },
+    '::selection': { bg: 'ochre.200' },
   },
-};
-
-const shadows = {
-  outline: '0 0 0 3px rgba(46, 139, 87, 0.6)',
 };
 
 export const theme = extendTheme({
   config,
   colors,
+  semanticTokens,
   fonts,
   components,
   styles,
-  shadows,
-  space: {
-    '4.5': '1.125rem',
-    '5.5': '1.375rem',
-  },
-  sizes: {
-    '4.5': '1.125rem',
-    '5.5': '1.375rem',
+  radii: { '2xl': '1.25rem', '3xl': '1.75rem' },
+  shadows: {
+    outline: '0 0 0 3px rgba(47, 115, 80, 0.35)',
+    soft: '0 1px 2px rgba(26, 24, 20, 0.04), 0 8px 24px rgba(26, 24, 20, 0.06)',
   },
 });
