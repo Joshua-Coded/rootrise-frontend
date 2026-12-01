@@ -17,14 +17,14 @@ const VALUES = [
   { icon: LuSprout, title: 'Farmers first', body: 'Designed around farmers with basic phones, not around the people who already have access to finance.' },
   { icon: LuEye, title: 'Open by default', body: 'Decisions are recorded where anyone can inspect them. Personal details stay private; the decisions do not.' },
   { icon: LuHandshake, title: 'Earned trust', body: 'We would rather prove than promise. Every approval and every payment can be traced through the public log.' },
-  { icon: LuUsers, title: 'People on the ground', body: 'Field agents and cooperatives are part of the system, because trust in rural finance is built in person.' },
+  { icon: LuUsers, title: 'People on the ground', body: 'Community agents and cooperatives are part of the system, because trust in rural finance is built in person.' },
 ];
 
 const PHASES = [
   {
     label: 'Built',
     title: 'Verified funding with a public record',
-    points: ['Farmer verification with document review', 'Field agent onboarding with recorded consent', 'Project approval by administrators and officials', 'Tamper-evident log anchored on-chain'],
+    points: ['Farmer verification with document review', 'Community agent onboarding with recorded consent', 'Project approval by administrators and officials', 'Tamper-evident log anyone can re-check'],
   },
   {
     label: 'Next',
@@ -46,7 +46,7 @@ export default function AboutPage() {
         crumbs={[{ label: 'About' }]}
         eyebrow="Our mission"
         title="Finance that farmers can reach, and everyone can check."
-        description="RootRise Africa Technologies connects verified farmers across Africa with people anywhere who want to fund them. We build the bridge, and we make every plank of it visible."
+        description="Imbuto connects smallholder farmers with capital providers. Extension officers verify every farmer project before investors can see it."
         actions={
           <>
             <Button as={NextLink} href="/projects" variant="accent" size="lg" rightIcon={<Icon as={LuArrowRight} />}>Explore projects</Button>
@@ -107,8 +107,8 @@ export default function AboutPage() {
                 <Eyebrow color="ochre.300">Our approach</Eyebrow>
                 <Heading fontSize={{ base: '2xl', md: '3xl' }} mt={3} mb={5} color="white">People to onboard, records to prove.</Heading>
                 <VStack align="start" spacing={4} color="ink.200" lineHeight="tall">
-                  <Text>Field agents register farmers in person and help them through verification. Reviewers approve each project before it opens to investors.</Text>
-                  <Text>Every step, payment, payout and refund is written to an append-only log, sealed entry by entry and anchored on a public blockchain.</Text>
+                  <Text>Community agents register farmers in person and help them through verification. Reviewers approve each project before it opens to investors.</Text>
+                  <Text>Every step, payment, payout and refund is written to an append-only log, sealed entry by entry, that anyone can re-check.</Text>
                 </VStack>
                 <Button as={NextLink} href="/verify" variant="accent" mt={6} rightIcon={<Icon as={LuArrowRight} />}>See the public record</Button>
               </Box>

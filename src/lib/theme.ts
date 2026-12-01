@@ -1,6 +1,6 @@
 import { extendTheme, ThemeConfig } from "@chakra-ui/react";
 
-// lib/theme.ts - RootRise design system
+// lib/theme.ts - Imbuto design system
 // Palette taken from African hill farms: terrace green, ochre, earth and a warm paper background.
 
 const config: ThemeConfig = {

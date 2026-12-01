@@ -6,10 +6,10 @@ const { ethers } = hre;
 
 const hashOf = (text) => ethers.keccak256(ethers.toUtf8Bytes(text));
 
-describe("RootRiseAnchor", function () {
+describe("ImbutoAnchor", function () {
   async function deployFixture() {
     const [owner, publisher, stranger, newPublisher] = await ethers.getSigners();
-    const anchor = await ethers.deployContract("RootRiseAnchor", [owner.address, publisher.address]);
+    const anchor = await ethers.deployContract("ImbutoAnchor", [owner.address, publisher.address]);
     return { anchor, owner, publisher, stranger, newPublisher };
   }
 

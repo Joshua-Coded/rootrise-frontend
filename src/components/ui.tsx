@@ -265,7 +265,7 @@ export function RequireRole({ roles, children }: { roles: UserRole[]; children: 
           <Text color="text.secondary">
             {profile
               ? `This area is for ${roles.map((r) => ROLE_LABEL[r].toLowerCase()).join(' or ')} accounts. You are signed in as ${ROLE_LABEL[profile.role].toLowerCase()}.`
-              : 'You need a RootRise account to see this page.'}
+              : 'You need an Imbuto account to see this page.'}
           </Text>
           {!profile && <Button as={NextLink} href="/login">Sign in</Button>}
         </VStack>

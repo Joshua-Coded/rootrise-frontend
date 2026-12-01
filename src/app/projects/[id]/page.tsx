@@ -98,7 +98,7 @@ function PledgeBox({ project }: { project: Project }) {
         {value > 0 && !error ? `Pledge ${money(value, project.currency)}` : 'Pledge'}
       </Button>
       <Text fontSize="xs" color="text.muted" lineHeight="tall">
-        A pledge is a commitment. RootRise confirms each payment with its transfer reference before it counts, and refunds paid
+        A pledge is a commitment. Imbuto confirms each payment with its transfer reference before it counts, and refunds paid
         pledges if the project does not reach its goal.
       </Text>
     </VStack>
@@ -262,7 +262,7 @@ export default function ProjectPage() {
               </HStack>
               <HStack spacing={2} p={3} borderRadius="lg" bg="brand.50" fontSize="sm" color="brand.800">
                 <Icon as={LuShieldCheck} />
-                <Text>Verified by RootRise. Contact details stay private.</Text>
+                <Text>Verified by Imbuto. Contact details stay private.</Text>
               </HStack>
             </Panel>
 

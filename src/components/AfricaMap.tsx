@@ -56,7 +56,7 @@ export function AfricaMap({ stats, onSelect, selected }: {
 
   return (
     <Box position="relative" w="full" maxW="520px" mx="auto">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width="100%" role="img" aria-label="Map of Africa showing where RootRise farmers are verified">
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width="100%" role="img" aria-label="Map of Africa showing where Imbuto farmers are verified">
         {paths.map((p, i) => (
           <path
             key={`${p.code ?? p.name}-${i}`}

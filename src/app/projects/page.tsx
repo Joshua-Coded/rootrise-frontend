@@ -144,7 +144,7 @@ function Projects() {
         </SimpleGrid>
         {visible.length > 0 && (
           <Text mt={10} fontSize="sm" color="text.muted" textAlign="center">
-            Amounts raised count confirmed payments only. Pledges count once RootRise confirms the transfer.
+            Amounts raised count confirmed payments only. Pledges count once Imbuto confirms the transfer.
           </Text>
         )}
       </Container>

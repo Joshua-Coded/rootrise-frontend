@@ -19,7 +19,7 @@ const EXPLORERS: Record<number, string> = {
 };
 
 // A complete, dependency-free verifier anyone can run with Node 18+
-const SCRIPT = `// verify-rootrise.mjs - run with: node verify-rootrise.mjs
+const SCRIPT = `// verify-imbuto.mjs - run with: node verify-imbuto.mjs
 import { createHash } from 'node:crypto';
 
 const API = '${API_URL}';
@@ -61,15 +61,17 @@ export default function VerifyPage() {
         crumbs={[{ label: 'Verify records' }]}
         eyebrow="Public record"
         title="Don’t trust us. Check."
-        description="Every decision on RootRise is written to an append-only, hash-chained log. This page re-checks the whole chain each time it loads and compares it with fingerprints published on a public blockchain."
+        description={anchoring?.enabled
+          ? 'Every decision on Imbuto is written to an append-only, hash-chained log. This page re-checks the whole chain each time it loads and compares it with fingerprints published on a public blockchain.'
+          : 'Every decision on Imbuto is written to an append-only, hash-chained log. This page re-checks the whole chain each time it loads.'}
         stats={chain ? [
           { label: 'Entries in the log', value: chain.events.toLocaleString() },
           { label: 'Integrity', value: chain.valid ? 'Intact' : `Broken at #${chain.brokenAtSeq}` },
-          { label: 'Last on-chain anchor', value: lastAnchor ? `#${lastAnchor.seq}` : anchoring?.enabled ? 'Pending' : 'Off' },
+          ...(anchoring?.enabled ? [{ label: 'Last on-chain anchor', value: lastAnchor ? `#${lastAnchor.seq}` : 'Pending' }] : []),
         ] : undefined}
         actions={
           <>
-            <Button as="a" href={`${API_URL}/audit/events?limit=500`} download="rootrise-audit-log.json" target="_blank" variant="accent" leftIcon={<Icon as={LuDownload} />}>
+            <Button as="a" href={`${API_URL}/audit/events?limit=500`} download="imbuto-audit-log.json" target="_blank" variant="accent" leftIcon={<Icon as={LuDownload} />}>
               Download the log
             </Button>
             <Button as="a" href="#verify-yourself" variant="light">Verify it yourself</Button>
@@ -97,7 +99,7 @@ export default function VerifyPage() {
                   <Text color="ink.200" fontSize="lg">
                     {chain.valid
                       ? `All ${chain.events.toLocaleString()} entries were re-hashed just now, and every one still points at the entry before it.`
-                      : 'An entry no longer matches its fingerprint. Please report this to RootRise.'}
+                      : 'An entry no longer matches its fingerprint. Please report this to Imbuto.'}
                   </Text>
                 </VStack>
               </Grid>
@@ -109,10 +111,12 @@ export default function VerifyPage() {
               )}
             </Box>
 
-            <Grid templateColumns={{ base: '1fr', lg: '1.15fr 0.85fr' }} gap={8} alignItems="start">
+            <Grid templateColumns={{ base: '1fr', lg: anchoring?.enabled ? '1.15fr 0.85fr' : '1fr' }} gap={8} alignItems="start">
+              {/* Blockchain anchors are shown only when the server has anchoring switched on */}
+              {anchoring?.enabled && (
               <Panel
                 title="Blockchain anchors"
-                subtitle="Each anchor publishes the chain head to the RootRiseAnchor contract, where it can never be changed."
+                subtitle="Each anchor publishes the chain head to the ImbutoAnchor contract, where it can never be changed."
                 action={anchoring?.contractAddress && explorer ? (
                   <Link href={`${explorer}/address/${anchoring.contractAddress}`} isExternal fontSize="sm" color="brand.700" whiteSpace="nowrap">
                     Contract <Icon as={LuExternalLink} boxSize={3} />
@@ -121,9 +125,7 @@ export default function VerifyPage() {
               >
                 {verification!.anchors.length === 0 ? (
                   <Box p={5} borderRadius="xl" bg="bg.subtle">
-                    <Text fontSize="sm" color="text.secondary">
-                      {anchoring?.enabled ? 'No anchors published yet. The first one will appear here.' : 'This server is not publishing anchors yet. The log is still hash-chained and append-only.'}
-                    </Text>
+                    <Text fontSize="sm" color="text.secondary">No anchors published yet. The first one will appear here.</Text>
                   </Box>
                 ) : (
                   <TableContainer>
@@ -149,6 +151,7 @@ export default function VerifyPage() {
                   </TableContainer>
                 )}
               </Panel>
+              )}
 
               <Panel title="How the chain works">
                 <VStack align="stretch" spacing={4}>
@@ -156,7 +159,9 @@ export default function VerifyPage() {
                     { n: 1, t: 'Every decision becomes an entry', b: 'Who acted, their role, what happened, and amounts or payment references. Never names or phone numbers.' },
                     { n: 2, t: 'Each entry seals the previous one', b: 'Its SHA-256 fingerprint includes the previous fingerprint, so editing the past breaks everything after it.' },
                     { n: 3, t: 'The database refuses edits', b: 'A database rule rejects any change or deletion of entries, even from administrators.' },
-                    { n: 4, t: 'The head goes on-chain', b: 'The latest fingerprint is published to a blockchain contract that only ever moves forward.' },
+                    anchoring?.enabled
+                      ? { n: 4, t: 'The head goes on-chain', b: 'The latest fingerprint is published to a blockchain contract that only ever moves forward.' }
+                      : { n: 4, t: 'Anyone can re-check it', b: 'Download the log and re-run every fingerprint with the script below.' },
                   ].map((step) => (
                     <HStack key={step.n} align="start" spacing={3}>
                       <Flex w={7} h={7} borderRadius="full" bg="brand.700" color="ochre.200" align="center" justify="center" flexShrink={0} fontSize="xs" fontWeight={700}>{step.n}</Flex>
@@ -173,7 +178,7 @@ export default function VerifyPage() {
             <Box id="verify-yourself" scrollMarginTop="96px">
               <Panel
                 title="Verify it yourself in one minute"
-                subtitle="Save this as verify-rootrise.mjs and run it with Node.js. It downloads the public log and re-computes every fingerprint, independently of this website."
+                subtitle="Save this as verify-imbuto.mjs and run it with Node.js. It downloads the public log and re-computes every fingerprint, independently of this website."
                 action={<Button size="sm" variant="outline" leftIcon={<Icon as={hasCopied ? LuCircleCheck : LuCopy} />} onClick={onCopy}>{hasCopied ? 'Copied' : 'Copy script'}</Button>}
               >
                 <Box as="pre" bg="ink.900" color="ink.100" borderRadius="xl" p={5} overflowX="auto" fontSize="xs" lineHeight={1.7} fontFamily="mono">

@@ -3,9 +3,9 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { api, ApiError, Profile, RegisterInput } from "@/lib/api";
 
-// context/AuthContext.tsx - the signed-in RootRise account, shared by every page
+// context/AuthContext.tsx - the signed-in Imbuto account, shared by every page
 
-const TOKEN_KEY = 'rootrise_token';
+const TOKEN_KEY = 'imbuto_token';
 
 interface AuthState {
   token: string | null;

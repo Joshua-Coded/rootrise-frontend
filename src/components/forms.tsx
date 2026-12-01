@@ -16,7 +16,7 @@ import { uploadDocument, UploadUnavailableError } from "@/lib/upload";
 
 const MAX_DOCUMENTS = 3;
 
-// Request verification for a farmer. `farmerId` is set when a field agent applies for someone.
+// Request verification for a farmer. `farmerId` is set when a community agent applies for someone.
 export function ApplicationForm({ farmerId, onDone }: { farmerId?: string; onDone?: () => void }) {
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -139,7 +139,7 @@ interface ProjectFields {
   imageUrl: string;
 }
 
-// Request funding for a verified farmer. `farmerId` is set when a field agent creates it.
+// Request funding for a verified farmer. `farmerId` is set when a community agent creates it.
 export function ProjectForm({ farmerId, country, onDone }: { farmerId?: string; country: string; onDone?: () => void }) {
   const currency = currencyFor(country);
   const toast = useToast();

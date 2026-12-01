@@ -22,9 +22,9 @@ const ROLES: { key: string; label: string; icon: IconType; intro: string; steps:
     key: 'farmer',
     label: 'Farmers',
     icon: LuSprout,
-    intro: 'From your first conversation with a field agent to money arriving on your phone.',
+    intro: 'From your first conversation with a community agent to money arriving on your phone.',
     steps: [
-      { icon: LuUserPlus, title: 'Join through an agent, or online', body: 'A field agent registers you in person and records your consent. With a smartphone, you can sign up yourself.' },
+      { icon: LuUserPlus, title: 'Join through an agent, or online', body: 'A community agent registers you in person and records your consent. With a smartphone, you can sign up yourself.' },
       { icon: LuFileText, title: 'Share your documents once', body: 'A national ID and a land or cooperative certificate. A photo from any camera phone is enough.' },
       { icon: LuBadgeCheck, title: 'Get verified', body: 'An administrator reviews your documents. You get an SMS with the decision, and the reason if it is a no.' },
       { icon: LuSprout, title: 'Request funding', body: 'Say what you need, how much in your local currency, and by when. A reviewer approves it before investors see it.' },
@@ -40,7 +40,7 @@ const ROLES: { key: string; label: string; icon: IconType; intro: string; steps:
     steps: [
       { icon: LuSearch, title: 'Choose a country and a project', body: 'Every project belongs to a verified farmer and was approved before it opened.' },
       { icon: LuHandCoins, title: 'Pledge in the local currency', body: 'Pledge any amount up to what is still needed. You can cancel until you pay.' },
-      { icon: LuReceipt, title: 'Pay, and see it confirmed', body: 'RootRise confirms your transfer against its reference and records it in the public log.' },
+      { icon: LuReceipt, title: 'Pay, and see it confirmed', body: 'Imbuto confirms your transfer against its reference and records it in the public log.' },
       { icon: LuEye, title: 'Follow every step', body: 'Approval, funding and payout all appear on the project’s public history.' },
       { icon: LuRefreshCw, title: 'Refunded if it falls short', body: 'If a project misses its goal by the deadline, every paid pledge is refunded and recorded.' },
     ],
@@ -48,11 +48,11 @@ const ROLES: { key: string; label: string; icon: IconType; intro: string; steps:
   },
   {
     key: 'agent',
-    label: 'Field agents',
+    label: 'Community agents',
     icon: LuUsers,
     intro: 'Cooperative officers and extension workers who bring farmers without smartphones on board.',
     steps: [
-      { icon: LuUserPlus, title: 'Register a farmer', body: 'Name, country, phone number and district, after explaining RootRise and recording their consent.' },
+      { icon: LuUserPlus, title: 'Register a farmer', body: 'Name, country, phone number and district, after explaining Imbuto and recording their consent.' },
       { icon: LuClipboardCheck, title: 'Request verification', body: 'Upload the farmer’s documents. Reviewers see them alongside the farmer’s details.' },
       { icon: LuSprout, title: 'Request funding for them', body: 'Once the farmer is verified, describe the project and the amount in their currency.' },
       { icon: LuMessageSquare, title: 'Keep them informed', body: 'Farmers get SMS updates automatically, and can dial the USSD code at any time.' },
@@ -75,12 +75,12 @@ const ROLES: { key: string; label: string; icon: IconType; intro: string; steps:
 ];
 
 const FAQ = [
-  { q: 'Do farmers need a smartphone or a crypto wallet?', a: 'No. Field agents register farmers and act for them. Farmers get updates by SMS and can check their status by dialling the RootRise USSD code on any phone. Nobody needs a crypto wallet.' },
+  { q: 'Do farmers need a smartphone or a crypto wallet?', a: 'No. Community agents register farmers and act for them. Farmers get updates by SMS and can check their status by dialling the Imbuto USSD code on any phone. Nobody needs a crypto wallet.' },
   { q: 'Which countries and currencies are supported?', a: 'Farmers in all 54 African countries can register, and each project is raised in the farmer’s local currency, such as KES, NGN, GHS or ZAR. Investors can join from anywhere in the world.' },
   { q: 'What happens if a project does not reach its goal?', a: 'After the deadline an administrator closes the project. Unpaid pledges lapse automatically, and every paid pledge is refunded. Each refund is recorded with its reference.' },
   { q: 'What exactly is published in the public log?', a: 'Which decision was made, about which record, by which role, when, and any amounts or payment references. Names, phone numbers and documents are never published.' },
-  { q: 'Why should I trust the log?', a: 'Every entry includes a SHA-256 fingerprint of the entry before it, and the database refuses edits and deletions. The latest fingerprint is published to a public blockchain. Changing any past entry would break every fingerprint after it, and anyone can check this on the verify page.' },
-  { q: 'How are payments made today?', a: 'In this phase, investors pledge on RootRise and pay by transfer, and an administrator confirms each payment with its reference. Direct mobile money collection and payouts are next on the roadmap.' },
+  { q: 'Why should I trust the log?', a: 'Every entry includes a SHA-256 fingerprint of the entry before it, and the database refuses edits and deletions. Changing any past entry would break every fingerprint after it, and anyone can check this on the verify page.' },
+  { q: 'How are payments made today?', a: 'In this phase, investors pledge on Imbuto and pay by transfer, and an administrator confirms each payment with its reference. Direct mobile money collection and payouts are next on the roadmap.' },
 ];
 
 function RoleJourney() {
@@ -156,7 +156,7 @@ export default function HowItWorksPage() {
         crumbs={[{ label: 'How it works' }]}
         eyebrow="How it works"
         title="From the field to funded, step by step."
-        description="RootRise pairs people on the ground with records anyone can check. Pick who you are to see your journey."
+        description="Imbuto pairs people on the ground with records anyone can check. Pick who you are to see your journey."
         stats={[
           { label: 'African countries', value: '54' },
           { label: 'Stages per project', value: '4' },
@@ -199,12 +199,12 @@ export default function HowItWorksPage() {
             <Eyebrow>Works on any phone</Eyebrow>
             <Heading fontSize={{ base: '3xl', md: '5xl' }}>Every update, by text message.</Heading>
             <Text color="text.secondary" fontSize="lg" lineHeight="tall">
-              Farmers don’t need data or an app. RootRise texts them at every step, and they can dial a USSD code to check where
+              Farmers don’t need data or an app. Imbuto texts them at every step, and they can dial a USSD code to check where
               things stand.
             </Text>
             <VStack align="stretch" spacing={3} w="full">
               {[
-                { icon: LuUsers, title: 'Field agents', body: 'Onboarding and paperwork happen in person, recorded under the agent’s name.' },
+                { icon: LuUsers, title: 'Community agents', body: 'Onboarding and paperwork happen in person, recorded under the agent’s name.' },
                 { icon: LuMessageSquare, title: 'SMS at every step', body: 'Registered, verified, approved, funded, paid: each one triggers a text.' },
                 { icon: LuPhone, title: 'USSD on demand', body: 'Dial the code to see verification status and project progress.' },
               ].map((item) => (
@@ -222,7 +222,7 @@ export default function HowItWorksPage() {
             <Box position="absolute" inset="8% 10%" borderRadius="full" bg="brand.100" filter="blur(50px)" />
             <Box position="relative">
               <SmsThread />
-              <Text fontSize="xs" color="text.muted" textAlign="center" mt={4}>Illustration using the messages RootRise sends</Text>
+              <Text fontSize="xs" color="text.muted" textAlign="center" mt={4}>Illustration using the messages Imbuto sends</Text>
             </Box>
           </Box>
         </Grid>

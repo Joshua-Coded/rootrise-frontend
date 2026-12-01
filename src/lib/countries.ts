@@ -1,7 +1,7 @@
 import { CountryCode, getCountries, getCountryCallingCode, isValidPhoneNumber, parsePhoneNumberFromString } from "libphonenumber-js";
 
-// lib/countries.ts - the 54 African countries RootRise serves, plus helpers for any country.
-// Kept in step with rootrise_backend/src/common/countries.ts.
+// lib/countries.ts - the 54 African countries Imbuto serves, plus helpers for any country.
+// Kept in step with the backend's src/common/countries.ts.
 
 export const AFRICAN_COUNTRIES: Record<string, { currency: string; region: Region }> = {
   DZ: { currency: 'DZD', region: 'North' }, EG: { currency: 'EGP', region: 'North' }, LY: { currency: 'LYD', region: 'North' },

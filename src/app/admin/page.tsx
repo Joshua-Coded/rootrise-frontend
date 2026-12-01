@@ -58,7 +58,7 @@ function ApplicationCard({ application, canDecide }: { application: Application;
             <Field label="Mobile money" value={farmer.mobileMoneyAccount ? formatPhone(farmer.mobileMoneyAccount) : null} />
             <Field label="Location" value={<HStack spacing={1.5} as="span"><Flag code={farmer.country} size={4} /><span>{farmer.location ? `${farmer.location}, ` : ''}{countryName(farmer.country)}</span></HStack>} />
             <Field label="Farm" value={[application.farmSizeHectares && `${application.farmSizeHectares} ha`, application.crops].filter(Boolean).join(' · ')} />
-            <Field label="Submitted by" value={viaAgent ? `${application.submittedBy!.firstName} ${application.submittedBy!.lastName} (field agent)` : 'The farmer'} />
+            <Field label="Submitted by" value={viaAgent ? `${application.submittedBy!.firstName} ${application.submittedBy!.lastName} (community agent)` : 'The farmer'} />
             <Field label="Consent recorded" value={farmer.consentRecordedAt ? formatDate(farmer.consentRecordedAt) : farmer.email ? 'Self-registered' : 'No'} />
           </SimpleGrid>
         </VStack>
@@ -113,7 +113,7 @@ function VerificationTab({ isAdmin }: { isAdmin: boolean }) {
   const { token } = useAuth();
   const { data, isLoading } = useQuery({ queryKey: ['applications', 'PENDING'], queryFn: () => api.applications(token!, 'PENDING') });
   if (isLoading) return <Loading />;
-  if (!data?.length) return <EmptyState title="No farmers waiting" description="New verification requests from farmers and field agents appear here." />;
+  if (!data?.length) return <EmptyState title="No farmers waiting" description="New verification requests from farmers and community agents appear here." />;
   return (
     <VStack align="stretch" spacing={4}>
       {!isAdmin && <Text fontSize="sm" color="text.muted">Only administrators verify farmers. You can review the queue.</Text>}
@@ -367,7 +367,7 @@ function IntegrityTab() {
             <Heading size="sm">Publish to the blockchain</Heading>
             <Text fontSize="sm" color="text.muted">
               {data.anchoring.canPublish
-                ? 'Publishes the current head hash to the RootRiseAnchor contract. The server can also do this on a schedule.'
+                ? 'Publishes the current head hash to the ImbutoAnchor contract. The server can also do this on a schedule.'
                 : 'Anchoring is not configured on this server. Set the ANCHOR_* variables in the backend environment.'}
             </Text>
           </VStack>

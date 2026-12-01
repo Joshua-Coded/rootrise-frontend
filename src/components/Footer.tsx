@@ -30,7 +30,7 @@ const COLUMNS = [
   },
 ];
 
-// A sample of the countries RootRise serves, for the flag row
+// A sample of the countries Imbuto serves, for the flag row
 const FLAGS = ['NG', 'KE', 'GH', 'ET', 'RW', 'ZA', 'UG', 'TZ', 'SN', 'CI', 'ZM', 'MW', 'EG', 'MA', 'CM', 'BW'];
 
 export function Footer() {
@@ -67,8 +67,8 @@ export function Footer() {
           <VStack align="start" spacing={4} maxW="sm">
             <Logo inverse />
             <Text fontSize="sm" lineHeight="tall">
-              Every approval, payment and payout is written to a public log that cannot be quietly changed, and anchored on a
-              public blockchain.
+              Imbuto connects smallholder farmers with capital providers. Every approval and payment is written to a public
+              log that anyone can re-check.
             </Text>
           </VStack>
           <SimpleGrid columns={{ base: 2, md: 3 }} spacing={{ base: 8, md: 20 }}>
@@ -99,11 +99,11 @@ export function Footer() {
           whiteSpace="nowrap"
           mb={8}
         >
-          RootRise
+          Imbuto
         </Text>
 
         <Stack direction={{ base: 'column', md: 'row' }} justify="space-between" fontSize="xs" color="ink.400" spacing={2}>
-          <Text>© {new Date().getFullYear()} {COMPANY_NAME}</Text>
+          <Text>© {new Date().getFullYear()} {COMPANY_NAME}, Kigali, Rwanda</Text>
           <Text>Every project is raised in its farmer’s local currency.</Text>
         </Stack>
       </Container>

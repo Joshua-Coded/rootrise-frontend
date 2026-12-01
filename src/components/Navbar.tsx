@@ -65,7 +65,7 @@ export function Navbar() {
     >
       <Container maxW="7xl">
         <Flex h={16} align="center" justify="space-between">
-          <Link as={NextLink} href="/" _hover={{ textDecoration: 'none' }} aria-label="RootRise home">
+          <Link as={NextLink} href="/" _hover={{ textDecoration: 'none' }} aria-label="Imbuto home">
             <Logo />
           </Link>
 

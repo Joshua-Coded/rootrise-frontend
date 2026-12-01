@@ -60,7 +60,7 @@ export const PLEDGE_STATUS: Record<PledgeStatus, Tone> = {
 export const ROLE_LABEL: Record<UserRole, string> = {
   FARMER: 'Farmer',
   INVESTOR: 'Investor',
-  FIELD_AGENT: 'Field agent',
+  FIELD_AGENT: 'Community agent',
   GOVERNMENT_OFFICIAL: 'Government official',
   ADMIN: 'Administrator',
 };
@@ -68,7 +68,7 @@ export const ROLE_LABEL: Record<UserRole, string> = {
 // Plain-language names for audit log actions
 export const ACTION_LABEL: Record<string, string> = {
   USER_REGISTERED: 'Account created',
-  FARMER_REGISTERED_BY_AGENT: 'Farmer registered by a field agent',
+  FARMER_REGISTERED_BY_AGENT: 'Farmer registered by a community agent',
   ROLE_CHANGED: 'Role changed',
   APPLICATION_SUBMITTED: 'Verification requested',
   APPLICATION_APPROVED: 'Farmer verified',

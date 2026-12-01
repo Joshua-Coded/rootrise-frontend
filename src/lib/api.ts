@@ -1,4 +1,4 @@
-// lib/api.ts - typed client for the RootRise API (rootrise_backend)
+// lib/api.ts - typed client for the Imbuto API (the backend repo)
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
 
@@ -216,7 +216,7 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new ApiError('Cannot reach RootRise right now. Check your connection and try again.', 0);
+    throw new ApiError('Cannot reach Imbuto right now. Check your connection and try again.', 0);
   }
 
   const data = await response.json().catch(() => ({}));
@@ -245,7 +245,7 @@ export const api = {
   setRole: (token: string, userId: string, role: UserRole) =>
     request<Profile>(`/users/${userId}/role`, { method: 'PATCH', token, body: { role } }),
 
-  // field agents
+  // community agents
   registerFarmer: (token: string, input: FarmerInput) => request<Profile>('/agents/farmers', { method: 'POST', token, body: input }),
   myFarmers: (token: string) => request<AgentFarmer[]>('/agents/farmers', { token }),
 

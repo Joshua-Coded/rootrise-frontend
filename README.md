@@ -1,11 +1,14 @@
-# RootRise Africa Technologies - web app
+# Imbuto - web app
 
-Verified funding for farmers across Africa. Field agents bring farmers on board without a smartphone, administrators and
-government officials review every farmer and project, investors pledge, and every decision is written to a public,
-tamper-evident log anchored on a blockchain.
+Imbuto connects smallholder farmers with capital providers. Extension officers verify every farmer project (land visit
+and input plan) before investors can see it. Five stakeholder dashboards: farmers, community agents, extension
+officers, investors and ministries. Investors only see verified projects in countries that have launched. Every
+decision is written to a public, tamper-evident log that anyone can re-check.
 
-This repo holds the Next.js web app and the `RootRiseAnchor` contract. The API, database and audit log live in
-[`rootrise_backend`](https://github.com/Joshua-Coded/rootrise_backend).
+Imbuto Technologies Ltd, Kigali, Rwanda.
+
+This repo holds the Next.js web app and the `ImbutoAnchor` contract. The API, database and audit log live in the
+[backend repo](https://github.com/Joshua-Coded/rootrise_backend).
 
 ## Pages
 
@@ -13,12 +16,22 @@ This repo holds the Next.js web app and the `RootRiseAnchor` contract. The API, 
 | --- | --- | --- |
 | `/` | Everyone | Landing page with live platform numbers |
 | `/projects`, `/projects/[id]` | Everyone | Approved projects, funding progress, public history; investors pledge here |
-| `/verify` | Everyone | Re-checks the whole audit chain and its blockchain anchors |
+| `/verify` | Everyone | Re-checks the whole audit chain (and its blockchain anchors, when anchoring is on) |
 | `/how-it-works`, `/about` | Everyone | How the platform works, mission and roadmap |
 | `/register`, `/login` | Farmers, investors | Self-service accounts |
 | `/dashboard` | Investors, farmers | Pledges and payments, or verification and funding requests |
-| `/agent` | Field agents | Register farmers with consent, apply and request funding for them |
+| `/agent` | Community agents | Register farmers with consent, apply and request funding for them |
 | `/admin` | Administrators, officials | Verification queue, project decisions, payments, accounts, anchoring |
+
+## Not built yet
+
+The landing copy describes the target model. In the code today:
+
+- There is no extension officer role. Administrators verify farmers, and administrators or government officials approve
+  projects. There is no land visit or input plan step.
+- There is no country launch gating. Investors can see approved projects from every country.
+- On-chain anchoring exists but is switched off in production, so the public pages make no blockchain claims while it
+  is off.
 
 ## Run it locally
 
@@ -32,7 +45,7 @@ npm run dev        # http://localhost:3000
 
 ## The anchor contract
 
-`contracts/RootRiseAnchor.sol` stores the head hash of the backend's audit chain at increasing sequence numbers. Only
+`contracts/ImbutoAnchor.sol` stores the head hash of the backend's audit chain at increasing sequence numbers. Only
 the publisher (the backend's key) can anchor, anchors are never overwritten, and the owner can replace a compromised
 publisher.
 

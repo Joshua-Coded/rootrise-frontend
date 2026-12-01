@@ -3,14 +3,14 @@ pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-/// @title RootRiseAnchor
-/// @notice Public, append-only record of the RootRise audit log.
-/// The RootRise server keeps every decision (farmer verification, project approval, payments,
+/// @title ImbutoAnchor
+/// @notice Public, append-only record of the Imbuto audit log.
+/// The Imbuto server keeps every decision (farmer verification, project approval, payments,
 /// payouts, refunds) in a hash chain: each event's hash covers the one before it. Publishing the
 /// latest hash here commits to the whole history up to that event. Anyone can later recompute
 /// the chain from the public log and compare it with these anchors; a single edited or deleted
 /// event changes every hash after it and no longer matches.
-contract RootRiseAnchor is Ownable {
+contract ImbutoAnchor is Ownable {
     /// @notice Hash of the audit chain head at each anchored sequence number
     mapping(uint256 => bytes32) public anchors;
 

@@ -1,4 +1,4 @@
-// Deploys RootRiseAnchor and prints the backend env lines that enable anchoring.
+// Deploys ImbutoAnchor and prints the backend env lines that enable anchoring.
 //   Local:   npm run node   (separate terminal)   then   npm run deploy:local
 //   Sepolia: set SEPOLIA_URL, PRIVATE_KEY and ANCHOR_PUBLISHER in .env, then   npm run deploy:sepolia
 // The deployer becomes the owner. The publisher is the server's key: ANCHOR_PUBLISHER, or on a
@@ -17,7 +17,7 @@ async function main() {
   }
 
   console.log(`Deploying to ${network.name} from ${deployer.address}`);
-  const anchor = await ethers.deployContract("RootRiseAnchor", [deployer.address, publisher]);
+  const anchor = await ethers.deployContract("ImbutoAnchor", [deployer.address, publisher]);
   await anchor.waitForDeployment();
   const address = await anchor.getAddress();
   const chainId = Number((await ethers.provider.getNetwork()).chainId);
@@ -28,8 +28,8 @@ async function main() {
     JSON.stringify({ network: network.name, chainId, owner: deployer.address, publisher, anchor: address, deployedAt: new Date().toISOString() }, null, 2),
   );
 
-  console.log(`\nRootRiseAnchor deployed at ${address}`);
-  console.log("\nAdd these to rootrise_backend/.env:");
+  console.log(`\nImbutoAnchor deployed at ${address}`);
+  console.log("\nAdd these to the backend .env:");
   console.log(`ANCHOR_CHAIN_ID=${chainId}`);
   console.log(`ANCHOR_CONTRACT_ADDRESS=${address}`);
   console.log(`ANCHOR_RPC_URL=${isLocal ? "http://127.0.0.1:8545" : "<your RPC URL>"}`);

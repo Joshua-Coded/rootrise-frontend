@@ -116,13 +116,13 @@ export function CountryStrip({ stats, selected, onSelect }: { stats: CountryStat
   );
 }
 
-/** A phone-style SMS thread, using the messages RootRise actually sends. */
+/** A phone-style SMS thread, using the messages Imbuto sends. */
 export function SmsThread({ name = 'Amina' }: { name?: string }) {
   const messages = [
-    { text: `Welcome to RootRise, ${name}! Peter Otieno registered you. Dial the RootRise code at any time to check your status.`, time: 'Mon 09:12' },
-    { text: `RootRise: congratulations ${name}, you are now a verified farmer and can request funding.`, time: 'Wed 15:40' },
-    { text: 'RootRise: project #14 "Shared milk cooling tank" is approved and open for funding.', time: 'Fri 11:05' },
-    { text: 'RootRise: project #14 is fully funded! Funds will be sent to you soon.', time: '3 weeks later' },
+    { text: `Welcome to Imbuto, ${name}! Peter Otieno registered you. Dial the Imbuto code at any time to check your status.`, time: 'Mon 09:12' },
+    { text: `Imbuto: congratulations ${name}, you are now a verified farmer and can request funding.`, time: 'Wed 15:40' },
+    { text: 'Imbuto: project #14 "Shared milk cooling tank" is approved and open for funding.', time: 'Fri 11:05' },
+    { text: 'Imbuto: project #14 is fully funded! Funds will be sent to you soon.', time: '3 weeks later' },
   ];
   return (
     <Box w="full" maxW="320px" mx="auto" bg="ink.800" borderRadius="36px" p={3} boxShadow="0 30px 60px rgba(26,24,20,0.3)">
@@ -131,7 +131,7 @@ export function SmsThread({ name = 'Amina' }: { name?: string }) {
           <Flex w={8} h={8} borderRadius="full" bg="brand.700" align="center" justify="center" mb={1}>
             <Text color="ochre.200" fontSize="xs" fontWeight={700}>RR</Text>
           </Flex>
-          <Text fontSize="xs" fontWeight={700} color="ink.800">RootRise</Text>
+          <Text fontSize="xs" fontWeight={700} color="ink.800">Imbuto</Text>
         </Flex>
         <VStack align="stretch" spacing={3} p={4} minH="330px">
           {messages.map((m) => (

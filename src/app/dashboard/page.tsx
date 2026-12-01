@@ -76,7 +76,7 @@ function InvestorDashboard({ profile }: { profile: Profile }) {
             },
             {
               title: 'Complete your first payment',
-              description: 'RootRise contacts you with payment details. Once the transfer is confirmed, it counts toward the goal.',
+              description: 'Imbuto contacts you with payment details. Once the transfer is confirmed, it counts toward the goal.',
               done: list.some((p) => p.status === 'PAID' || p.status === 'REFUNDED'),
             },
           ]}

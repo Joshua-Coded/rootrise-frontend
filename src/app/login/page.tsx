@@ -30,7 +30,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Sign in to your RootRise account.">
+    <AuthLayout title="Welcome back" subtitle="Sign in to your Imbuto account.">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <VStack spacing={5} align="stretch">
           {error && <Alert status="error" borderRadius="xl"><AlertIcon />{error}</Alert>}
@@ -46,10 +46,10 @@ export default function LoginPage() {
           </FormControl>
           <Button type="submit" size="lg" isLoading={isSubmitting}>Sign in</Button>
           <Text fontSize="sm" color="text.secondary" textAlign="center">
-            New to RootRise? <Link as={NextLink} href="/register" color="brand.700" fontWeight={600}>Create an account</Link>
+            New to Imbuto? <Link as={NextLink} href="/register" color="brand.700" fontWeight={600}>Create an account</Link>
           </Text>
           <Text fontSize="xs" color="text.muted" textAlign="center">
-            Farmers registered by a field agent do not need to sign in. They receive updates by SMS and can dial the RootRise USSD code.
+            Farmers registered by a community agent do not need to sign in. They receive updates by SMS and can dial the Imbuto USSD code.
           </Text>
         </VStack>
       </form>

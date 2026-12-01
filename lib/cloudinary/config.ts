@@ -2,7 +2,7 @@ import { v2 as cloudinary } from "cloudinary";
 
 // lib/cloudinary/config.ts - server-side only; never import from a client component
 
-export const UPLOAD_FOLDER = 'rootrise_documents';
+export const UPLOAD_FOLDER = 'imbuto_documents';
 
 export const isCloudinaryConfigured = () =>
   Boolean(process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);

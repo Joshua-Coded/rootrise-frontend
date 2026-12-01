@@ -21,34 +21,42 @@ import { compactMoney, shortHash } from "@/lib/format";
 
 const PATHS = [
   {
-    icon: LuHandCoins,
-    who: 'Investors',
-    title: 'Back a verified farm',
-    steps: ['Pick a country and a project', 'Pledge in the local currency', 'Follow every step on the record'],
-    cta: { label: 'Explore projects', href: '/projects' },
-    tone: 'brand',
-  },
-  {
     icon: LuSprout,
     who: 'Farmers',
-    title: 'Raise funds for your farm',
-    steps: ['Create an account, or ask a field agent', 'Get verified once', 'Request funding for your next season'],
+    title: 'Ask for funding',
+    steps: ['Submit a project and input plan', 'Get verified by an extension officer', 'Track funding for your season'],
     cta: { label: 'Create an account', href: '/register' },
     tone: 'ochre',
   },
   {
     icon: LuUsers,
-    who: 'Field agents',
-    title: 'Bring your community in',
-    steps: ['Register farmers with their consent', 'Submit their documents', 'Request funding on their behalf'],
+    who: 'Community agents',
+    title: 'Help farmers offline',
+    steps: ['Register farmers with their consent', 'Submit projects for them', 'Follow their progress'],
     cta: { label: 'How agents work', href: '/how-it-works' },
     tone: 'earth',
   },
   {
+    icon: LuBadgeCheck,
+    who: 'Extension officers',
+    title: 'Verify every project',
+    steps: ['Visit the land', 'Check the input plan', 'Approve or reject with a reason'],
+    cta: { label: 'How verification works', href: '/how-it-works' },
+    tone: 'brand',
+  },
+  {
+    icon: LuHandCoins,
+    who: 'Investors',
+    title: 'Back a verified farm',
+    steps: ['See verified projects in launched countries', 'Pledge to the ones you choose', 'Follow every step on the record'],
+    cta: { label: 'Explore projects', href: '/projects' },
+    tone: 'brand',
+  },
+  {
     icon: LuLandmark,
-    who: 'Governments & partners',
-    title: 'Oversee with confidence',
-    steps: ['Review projects in your area', 'Approve with a recorded reason', 'Audit the full public history'],
+    who: 'Ministries',
+    title: 'Oversee activity',
+    steps: ['Review projects in your area', 'See verification and funding', 'Audit the full public history'],
     cta: { label: 'See the public record', href: '/verify' },
     tone: 'ink',
   },
@@ -62,9 +70,9 @@ const TONE = {
 };
 
 const STEPS = [
-  { icon: LuBadgeCheck, title: 'Verify', body: 'A field agent or the farmer submits identity and farm documents. An administrator verifies them once.' },
-  { icon: LuSprout, title: 'Request', body: 'The farmer, or their agent, describes what the money is for, how much is needed and by when.' },
-  { icon: LuLandmark, title: 'Approve', body: 'An administrator or government official reviews the project before it opens to investors.' },
+  { icon: LuSprout, title: 'Submit', body: 'A farmer submits a project with a funding need and an input plan. A community agent can do this for them.' },
+  { icon: LuBadgeCheck, title: 'Verify', body: 'An extension officer visits the land and checks the input plan before the project goes any further.' },
+  { icon: LuLandmark, title: 'Open to investors', body: 'Only verified projects appear, and only in countries that have launched.' },
   { icon: LuHandCoins, title: 'Fund & deliver', body: 'Payments are confirmed with their reference, and funds go to the farmer once the goal is met.' },
 ];
 
@@ -95,7 +103,7 @@ function Hero() {
                   </Box>
                 ))}
               </HStack>
-              <Text fontSize="xs" fontWeight={600} color="ink.100">Open to farmers in all {AFRICAN_CODES.length} African countries</Text>
+              <Text fontSize="xs" fontWeight={600} color="ink.100">Launching country by country</Text>
             </HStack>
 
             <Heading as="h1" color="white" fontSize={{ base: '4xl', md: '6xl', xl: '72px' }} lineHeight={1.02} letterSpacing="-0.035em">
@@ -103,8 +111,8 @@ function Hero() {
               <Text as="span" color="ochre.300" fontStyle="italic">Verify every step.</Text>
             </Heading>
             <Text fontSize={{ base: 'lg', md: 'xl' }} color="ink.200" lineHeight="tall" maxW="xl">
-              RootRise connects verified smallholder farmers with investors anywhere in the world. Farmers join through field
-              agents with any phone, and every approval and payment lands on a public record no one can rewrite.
+              Imbuto (formerly RootRise) connects smallholder farmers with capital providers. Extension officers verify every
+              farmer project, with a land visit and an input plan check, before investors can see it.
             </Text>
 
             {/* The main way in: pick a country, see its projects */}
@@ -148,7 +156,7 @@ function Hero() {
                   <Box position="absolute" inset={0} borderRadius="full" bg="green.300" />
                   <Box position="absolute" inset={0} borderRadius="full" bg="green.300" animation="ping 1.8s cubic-bezier(0,0,0.2,1) infinite" sx={{ '@keyframes ping': { '75%, 100%': { transform: 'scale(2.4)', opacity: 0 } } }} />
                 </Box>
-                <Text color="white" fontWeight={700} fontSize="sm">Live on RootRise</Text>
+                <Text color="white" fontWeight={700} fontSize="sm">Live on Imbuto</Text>
               </HStack>
               <Text fontSize="xs" color="ink.400">Public record</Text>
             </HStack>
@@ -174,9 +182,9 @@ function StatsBand() {
   const { data } = useQuery({ queryKey: ['stats'], queryFn: api.stats });
   const top = data?.paidByCurrency[0];
   const items = [
-    { label: 'Verified farmers', value: data ? data.verifiedFarmers.toLocaleString() : '—' },
-    { label: 'Countries with farmers', value: data ? `${data.activeCountries} of ${AFRICAN_CODES.length}` : '—' },
-    { label: 'Projects fully funded', value: data ? data.fundedProjects.toLocaleString() : '—' },
+    { label: 'Verified farmers', value: data ? data.verifiedFarmers.toLocaleString() : '…' },
+    { label: 'Countries with farmers', value: data ? `${data.activeCountries} of ${AFRICAN_CODES.length}` : '…' },
+    { label: 'Projects fully funded', value: data ? data.fundedProjects.toLocaleString() : '…' },
     {
       label: data && data.paidByCurrency.length > 1 ? `Confirmed payments, +${data.paidByCurrency.length - 1} more currencies` : 'Confirmed payments',
       value: top ? compactMoney(top.amount, top.currency) : '0',
@@ -210,10 +218,10 @@ function Paths() {
   return (
     <Section>
       <VStack spacing={3} mb={12} textAlign="center">
-        <Eyebrow>Choose your path</Eyebrow>
-        <Heading fontSize={{ base: '3xl', md: '5xl' }} maxW="3xl">Whoever you are, you know exactly what to do next.</Heading>
+        <Eyebrow>Five dashboards</Eyebrow>
+        <Heading fontSize={{ base: '3xl', md: '5xl' }} maxW="3xl">One platform, five roles.</Heading>
       </VStack>
-      <SimpleGrid columns={{ base: 1, md: 2, xl: 4 }} spacing={5}>
+      <SimpleGrid columns={{ base: 1, md: 2, lg: 3, xl: 5 }} spacing={5}>
         {PATHS.map((path, i) => {
           const tone = TONE[path.tone];
           return (
@@ -270,17 +278,17 @@ function MapSection() {
           <Reveal>
             <AfricaMap stats={data?.byCountry ?? []} onSelect={(code) => router.push(`/projects?country=${code}`)} />
             <HStack justify="center" spacing={5} mt={4} fontSize="xs" color="text.muted">
-              <HStack spacing={1.5}><Box w={3} h={3} borderRadius="sm" bg="#EFE9DD" border="1px solid" borderColor="border.subtle" /><Text>Open to join</Text></HStack>
+              <HStack spacing={1.5}><Box w={3} h={3} borderRadius="sm" bg="#EFE9DD" border="1px solid" borderColor="border.subtle" /><Text>No farmers yet</Text></HStack>
               <HStack spacing={1.5}><Box w={3} h={3} borderRadius="sm" bg="brand.300" /><Text>Verified farmers</Text></HStack>
               <HStack spacing={1.5}><Box w={3} h={3} borderRadius="full" bg="ochre.300" /><Text>Active now</Text></HStack>
             </HStack>
           </Reveal>
           <VStack align="start" spacing={6}>
             <Eyebrow>Across the continent</Eyebrow>
-            <Heading fontSize={{ base: '3xl', md: '5xl' }}>One platform. Fifty-four countries. Every currency local.</Heading>
+            <Heading fontSize={{ base: '3xl', md: '5xl' }}>Launching country by country.</Heading>
             <Text color="text.secondary" fontSize="lg" lineHeight="tall">
-              A maize farmer in Malawi and a dairy cooperative in Kenya raise funds the same way, each in their own currency, with
-              the same public record behind them. Tap a country on the map to see its projects.
+              Investors only see verified projects in countries that have launched. Tap a country on the map to see its
+              projects.
             </Text>
             {active.length > 0 ? (
               <VStack align="stretch" spacing={2} w="full">
@@ -313,8 +321,7 @@ function MapSection() {
             ) : (
               <Box p={5} borderRadius="xl" bg="ochre.50" border="1px solid" borderColor="ochre.100">
                 <Text fontWeight={600}>Be the first verified farmer in your country.</Text>
-                <Text fontSize="sm" color="text.secondary">Registration is open across Africa.</Text>
-              </Box>
+                              </Box>
             )}
           </VStack>
         </Grid>
@@ -356,7 +363,7 @@ function HowItWorks() {
 
 const FIRST_STEPS = [
   { icon: LuSprout, tone: 'ochre', who: 'farmer', title: 'Farmers: get verified', body: 'Verify once, then request funding for your next season.', href: '/register' },
-  { icon: LuUsers, tone: 'earth', who: 'agent', title: 'Field agents: register farmers', body: 'Bring farmers without smartphones onto the record, with their consent.', href: '/how-it-works' },
+  { icon: LuUsers, tone: 'earth', who: 'agent', title: 'Community agents: register farmers', body: 'Bring farmers without smartphones onto the record, with their consent.', href: '/how-it-works' },
   { icon: LuHandCoins, tone: 'brand', who: 'investor', title: 'Investors: be ready to back them', body: 'Create an account now and pledge as soon as projects open.', href: '/register' },
 ] as const;
 
@@ -413,19 +420,19 @@ function OpenProjects() {
   );
 }
 
-// A basic feature phone showing the real RootRise USSD menu
+// A basic feature phone showing the Imbuto USSD menu
 function FeaturePhone() {
   return (
     <Box w="220px" bg="ink.800" borderRadius="36px" p={3.5} pb={6} boxShadow="0 30px 60px rgba(26,24,20,0.3), inset 0 0 0 2px rgba(255,255,255,0.06)" mx="auto">
       <Box w={12} h={1.5} bg="ink.600" borderRadius="full" mx="auto" mb={3} />
       <Box bg="#C9DDB0" borderRadius="lg" p={3.5} h="200px" fontFamily="mono" fontSize="11px" color="#1F2A14" lineHeight={1.55} boxShadow="inset 0 2px 6px rgba(0,0,0,0.25)">
         <Text fontSize="10px" opacity={0.7} mb={2}>USSD</Text>
-        <Text>Hello Amina! RootRise</Text>
+        <Text>Hello Amina! Imbuto</Text>
         <Text>1. My verification</Text>
         <Text>2. My projects</Text>
         <Box borderTop="1px dashed" borderColor="rgba(31,42,20,0.4)" mt={3} pt={2}>
           <Text>#14 open for funding:</Text>
-          <Text>180,000/250,000 KES</Text>
+          <Text>180,000/250,000 RWF</Text>
         </Box>
       </Box>
       <SimpleGrid columns={3} spacing={2} mt={4} px={1}>
@@ -454,12 +461,12 @@ function Access() {
           <Eyebrow>Built for every farmer</Eyebrow>
           <Heading fontSize={{ base: '3xl', md: '5xl' }}>No smartphone? No problem.</Heading>
           <Text color="text.secondary" fontSize="lg" lineHeight="tall">
-            Most smallholder farmers use basic phones. RootRise is designed around that: people do the onboarding, and updates
+            Most smallholder farmers use basic phones. Imbuto is built for that. People do the onboarding, and updates
             arrive by text message.
           </Text>
           <VStack align="stretch" spacing={3} w="full">
             {[
-              { icon: LuUsers, title: 'Field agents', body: 'Cooperative officers register farmers in person, record consent and submit documents.' },
+              { icon: LuUsers, title: 'Community agents', body: 'Community agents register farmers in person, record consent and submit documents.' },
               { icon: LuMessageSquare, title: 'SMS updates', body: 'A text when a farmer is verified, a project approved, funded and when money is sent.' },
               { icon: LuPhone, title: 'USSD on any phone', body: 'Dial a short code to check status. No data, no app, no smartphone.' },
             ].map((item) => (
@@ -504,8 +511,8 @@ function ChainVisual() {
       ))}
       <Box w="1px" h={5} bg="ochre.300" mx="auto" />
       <Box bg="ochre.300" color="brand.900" borderRadius="xl" p={4} textAlign="center">
-        <Text fontSize="sm" fontWeight={700}>Anchored on a public blockchain</Text>
-        <Text fontSize="xs" mt={0.5}>Head hash published, so history cannot be rewritten</Text>
+        <Text fontSize="sm" fontWeight={700}>Anyone can re-check it</Text>
+        <Text fontSize="xs" mt={0.5}>Download the log and re-run every fingerprint</Text>
       </Box>
       <Text fontSize="xs" color="ink.400" textAlign="center" mt={3}>Illustration of how entries link together</Text>
     </VStack>
@@ -521,11 +528,11 @@ function Verifiable() {
         <Grid templateColumns={{ base: '1fr', lg: '1.1fr 0.9fr' }} gap={{ base: 12, lg: 20 }} alignItems="center">
           <VStack align="start" spacing={6}>
             <Eyebrow color="ochre.300">Verifiable by design</Eyebrow>
-            <Heading fontSize={{ base: '3xl', md: '5xl' }} color="white">Every decision leaves a mark that cannot be erased.</Heading>
+            <Heading fontSize={{ base: '3xl', md: '5xl' }} color="white">Every decision leaves a mark you can check.</Heading>
             <Text color="ink.300" fontSize="lg" lineHeight="tall">
               Each verification, approval, payment and payout becomes an entry in an append-only log. Every entry carries a
-              fingerprint of the one before it, so changing anything in the past breaks everything after. The latest fingerprint
-              is published to a public blockchain, where no one, including RootRise, can alter it.
+              fingerprint of the one before it, so changing anything in the past breaks everything after. Anyone can
+              download the log and check it.
             </Text>
             <HStack spacing={6} color="ink.200" flexWrap="wrap" rowGap={3}>
               <HStack spacing={2}><Icon as={LuFileCheck} color="ochre.300" /><Text fontSize="sm">Append-only database log</Text></HStack>

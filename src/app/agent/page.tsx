@@ -93,7 +93,7 @@ function RegisterFarmer() {
         <FormControl isInvalid={Boolean(errors.consentConfirmed)}>
           <Checkbox colorScheme="brand" alignItems="start" {...register('consentConfirmed', { validate: (v) => v === true || 'The farmer must agree before you register them' })}>
             <Text fontSize="sm" color="text.secondary" mt={-0.5}>
-              I explained RootRise to this farmer, and they agreed to be registered and for reviewers to see their details.
+              I explained Imbuto to this farmer, and they agreed to be registered and for reviewers to see their details.
             </Text>
           </Checkbox>
           <FormErrorMessage>{errors.consentConfirmed?.message}</FormErrorMessage>
@@ -135,8 +135,8 @@ export default function AgentPage() {
       <RequireRole roles={['FIELD_AGENT', 'ADMIN']}>
         <PageHeader
           art={<HeaderArt seed="field-agent-farmers" />}
-          crumbs={[{ label: 'Field agent console' }]}
-          eyebrow="Field agent"
+          crumbs={[{ label: 'Community agent console' }]}
+          eyebrow="Community agent"
           title="Your farmers"
           description="Register farmers who do not have a smartphone, then request verification and funding on their behalf. Every action is recorded under your name."
           stats={[

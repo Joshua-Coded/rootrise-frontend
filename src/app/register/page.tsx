@@ -43,7 +43,7 @@ export default function RegisterPage() {
     const cleaned = Object.fromEntries(Object.entries(input).filter(([, v]) => v !== '')) as unknown as RegisterInput;
     try {
       const message = await registerAccount(cleaned);
-      toast({ title: 'Welcome to RootRise', description: message, status: 'success', duration: 8000, isClosable: true });
+      toast({ title: 'Welcome to Imbuto', description: message, status: 'success', duration: 8000, isClosable: true });
       router.push(roleHome(cleaned.role));
     } catch (e) {
       setError((e as Error).message);
@@ -161,7 +161,7 @@ export default function RegisterPage() {
             Already have an account? <Link as={NextLink} href="/login" color="brand.700" fontWeight={600}>Sign in</Link>
           </Text>
           <Text fontSize="xs" color="text.muted" textAlign="center">
-            Field agents, government officials and administrators receive their accounts from a RootRise administrator.
+            Community agents, government officials and administrators receive their accounts from an Imbuto administrator.
           </Text>
         </VStack>
       </form>
