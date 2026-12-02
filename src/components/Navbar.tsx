@@ -1,7 +1,7 @@
 "use client";
 import NextLink from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LuLayoutDashboard, LuLogOut, LuMenu } from "react-icons/lu";
+import { LuLayoutDashboard, LuLogOut, LuMenu, LuSettings } from "react-icons/lu";
 import {
   Avatar,
   Box,
@@ -111,6 +111,7 @@ export function Navbar() {
                   </Box>
                   <MenuDivider />
                   <MenuItem icon={<Icon as={LuLayoutDashboard} />} onClick={() => router.push(home)} fontSize="sm">My workspace</MenuItem>
+                  <MenuItem icon={<Icon as={LuSettings} />} onClick={() => router.push('/account')} fontSize="sm">Account settings</MenuItem>
                   <MenuItem icon={<Icon as={LuLogOut} />} onClick={signOut} fontSize="sm">Sign out</MenuItem>
                 </MenuList>
               </Menu>
@@ -150,6 +151,7 @@ export function Navbar() {
                 {profile ? (
                   <VStack align="stretch" spacing={2}>
                     <Button as={NextLink} href={home} onClick={onClose}>My workspace</Button>
+                    <Button as={NextLink} href="/account" onClick={onClose} variant="outline">Account settings</Button>
                     <Button variant="outline" onClick={() => { onClose(); signOut(); }}>Sign out</Button>
                   </VStack>
                 ) : (

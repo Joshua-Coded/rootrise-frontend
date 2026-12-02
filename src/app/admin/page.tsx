@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { IconType } from "react-icons";
 import {
-  LuClipboardList, LuFileCheck, LuFileText, LuHandCoins, LuLayoutDashboard, LuLink, LuShieldCheck, LuSprout, LuUserPlus, LuUsers,
+  LuClipboardList, LuDownload, LuFileCheck, LuFileText, LuGlobe, LuHandCoins, LuLayoutDashboard, LuLink, LuShieldCheck, LuSprout, LuUserPlus, LuUsers,
 } from "react-icons/lu";
 import {
   Badge, Box, Button, ButtonGroup, Container, Divider, Flex, Grid, Heading, HStack, Icon, Image, Input, Link, Modal, ModalBody, ModalCloseButton,
   ModalContent, ModalHeader, ModalOverlay, Select, SimpleGrid, Table, TableContainer, Tbody,
   Td, Text, Textarea, Th, Thead, Tr, VStack,
 } from "@chakra-ui/react";
+import { Countries } from "@/components/admin/Countries";
 import { Overview } from "@/components/admin/Overview";
 import { RoleRequests, Stakeholders } from "@/components/admin/Stakeholders";
 import { useAction } from "@/components/admin/useAction";
@@ -19,6 +20,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Application, api, Pledge, Project, UserRole } from "@/lib/api";
 import { Flag } from "@/components/geo";
 import { countryName, formatPhone } from "@/lib/countries";
+import { downloadCsv } from "@/lib/csv";
 import { formatDate, formatDateTime, isPast, money, PLEDGE_STATUS, PROJECT_STATUS, ROLE_LABEL, shortHash } from "@/lib/format";
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
@@ -178,6 +180,17 @@ function ProjectDetails({ projectId, onClose }: { projectId: string; onClose: ()
   );
 }
 
+function exportProjects(projects: Project[]) {
+  downloadCsv(
+    'projects',
+    ['Number', 'Title', 'Status', 'Country', 'Currency', 'Goal', 'Paid', 'Pledged, not yet paid', 'Backers', 'Farmer first name', 'District', 'Submitted', 'Deadline', 'Reviewed', 'Funds released'],
+    projects.map((p) => [
+      p.number, p.title, PROJECT_STATUS[p.status].label, countryName(p.country), p.currency, p.fundingGoal, p.totals.paid, p.totals.pledged,
+      p.totals.backers, p.farmer.firstName, p.farmer.location, p.createdAt.slice(0, 10), p.deadline.slice(0, 10), p.reviewedAt?.slice(0, 10), p.releasedAt?.slice(0, 10),
+    ]),
+  );
+}
+
 function ProjectsTab({ isAdmin }: { isAdmin: boolean }) {
   const { token } = useAuth();
   const action = useAction();
@@ -192,10 +205,15 @@ function ProjectsTab({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <VStack align="stretch" spacing={4}>
-      <ButtonGroup size="sm" isAttached variant="outline">
-        <Button variant={view === 'action' ? 'solid' : 'outline'} onClick={() => setView('action')}>Needs action</Button>
-        <Button variant={view === 'all' ? 'solid' : 'outline'} onClick={() => setView('all')}>All projects</Button>
-      </ButtonGroup>
+      <Flex gap={3} wrap="wrap" justify="space-between">
+        <ButtonGroup size="sm" isAttached variant="outline">
+          <Button variant={view === 'action' ? 'solid' : 'outline'} onClick={() => setView('action')}>Needs action</Button>
+          <Button variant={view === 'all' ? 'solid' : 'outline'} onClick={() => setView('all')}>All projects</Button>
+        </ButtonGroup>
+        <Button size="sm" variant="outline" leftIcon={<Icon as={LuDownload} />} isDisabled={!data?.length} onClick={() => data && exportProjects(data)}>
+          Export all as CSV
+        </Button>
+      </Flex>
       {isLoading ? <Loading /> : list.length === 0 ? (
         <EmptyState title="Nothing to review" description="Projects waiting for a decision, ready for payout or past their deadline show up here." />
       ) : (
@@ -253,6 +271,20 @@ function ProjectsTab({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
+// Every pledge in every state, for reconciling against mobile money and bank statements
+async function exportPledges(token: string) {
+  const pledges = await api.pledges(token);
+  downloadCsv(
+    'payments',
+    ['Pledged on', 'Status', 'Investor', 'Investor email', 'Investor phone', 'Project number', 'Project', 'Country', 'Amount', 'Currency', 'Payment reference', 'Confirmed on', 'Refund reference', 'Refunded on'],
+    pledges.map((p) => [
+      p.createdAt.slice(0, 10), PLEDGE_STATUS[p.status].label, p.investor ? `${p.investor.firstName} ${p.investor.lastName}` : '', p.investor?.email,
+      p.investor?.phoneNumber, p.project?.number, p.project?.title, p.project ? countryName(p.project.country) : '', p.amount, p.project?.currency,
+      p.paymentReference, p.confirmedAt?.slice(0, 10), p.refundReference, p.refundedAt?.slice(0, 10),
+    ]),
+  );
+}
+
 function PaymentsTab() {
   const { token } = useAuth();
   const action = useAction();
@@ -283,6 +315,10 @@ function PaymentsTab() {
   if (isLoading) return <Loading />;
   return (
     <VStack align="stretch" spacing={8}>
+      <Button size="sm" variant="outline" alignSelf="end" leftIcon={<Icon as={LuDownload} />} isLoading={action.isPending}
+        onClick={() => action.mutate({ label: 'Payments exported', run: () => exportPledges(token!) })}>
+        Export all payments as CSV
+      </Button>
       <Panel p={0} overflow="hidden">
         <Box p={6} pb={2}>
           <Heading size="sm">Awaiting payment</Heading>
@@ -321,11 +357,11 @@ function IntegrityTab() {
       <Panel>
         <HStack justify="space-between" flexWrap="wrap" gap={4}>
           <VStack align="start" spacing={1}>
-            <Heading size="sm">Publish to the blockchain</Heading>
+            <Heading size="sm">Outside copy of the log</Heading>
             <Text fontSize="sm" color="text.muted">
               {data.anchoring.canPublish
-                ? 'Publishes the current head hash to the ImbutoAnchor contract. The server can also do this on a schedule.'
-                : 'Anchoring is not configured on this server. Set the ANCHOR_* variables in the backend environment.'}
+                ? 'Publishes the current head hash outside Imbuto, so the log can be checked against a copy the platform cannot change. The server can also do this on a schedule.'
+                : 'Not switched on yet. The log is still chained and checked above. Publishing an outside copy is a later step.'}
             </Text>
           </VStack>
           <Button leftIcon={<Icon as={LuShieldCheck} />} isDisabled={!data.anchoring.canPublish} isLoading={action.isPending}
@@ -339,12 +375,13 @@ function IntegrityTab() {
   );
 }
 
-type Section = 'overview' | 'stakeholders' | 'requests' | 'verification' | 'projects' | 'payments' | 'integrity';
+type Section = 'overview' | 'stakeholders' | 'requests' | 'countries' | 'verification' | 'projects' | 'payments' | 'integrity';
 
 const SECTIONS: { key: Section; label: string; icon: IconType; adminOnly: boolean }[] = [
   { key: 'overview', label: 'Overview', icon: LuLayoutDashboard, adminOnly: true },
   { key: 'stakeholders', label: 'Stakeholders', icon: LuUsers, adminOnly: true },
   { key: 'requests', label: 'Role requests', icon: LuUserPlus, adminOnly: true },
+  { key: 'countries', label: 'Countries', icon: LuGlobe, adminOnly: true },
   { key: 'verification', label: 'Farmer verification', icon: LuSprout, adminOnly: false },
   { key: 'projects', label: 'Projects', icon: LuClipboardList, adminOnly: false },
   { key: 'payments', label: 'Payments', icon: LuHandCoins, adminOnly: true },
@@ -450,6 +487,7 @@ export default function AdminPage() {
               {current.key === 'overview' && <Overview onOpenStakeholders={openStakeholders} />}
               {current.key === 'stakeholders' && <Stakeholders key={stakeholderRole ?? 'all'} initialRole={stakeholderRole} />}
               {current.key === 'requests' && <RoleRequests />}
+              {current.key === 'countries' && <Countries />}
               {current.key === 'verification' && <VerificationTab canDecide={canVerifyFarmers} />}
               {current.key === 'projects' && <ProjectsTab isAdmin={isAdmin} />}
               {current.key === 'payments' && <PaymentsTab />}

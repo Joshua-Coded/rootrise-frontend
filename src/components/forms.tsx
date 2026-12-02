@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LuFileText, LuX } from "react-icons/lu";
 import {
-  Button, FormControl, FormErrorMessage, FormHelperText, FormLabel, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightAddon,
+  Alert, AlertIcon, Button, FormControl, FormErrorMessage, FormHelperText, FormLabel, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightAddon,
   Link, SimpleGrid, Text, Textarea, useToast, VStack,
 } from "@chakra-ui/react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
-import { currencyFor } from "@/lib/countries";
+import { countryName, currencyFor } from "@/lib/countries";
 import { money } from "@/lib/format";
 import { uploadDocument, UploadUnavailableError } from "@/lib/upload";
 
@@ -149,6 +149,9 @@ export function ProjectForm({ farmerId, country, onDone }: { farmerId?: string; 
   const goal = watch('fundingGoal');
   const imageUrl = watch('imageUrl');
   const [uploading, setUploading] = useState(false);
+  // Projects are only taken in countries Imbuto has opened
+  const { data: stats } = useQuery({ queryKey: ['stats'], queryFn: api.stats });
+  const countryClosed = Boolean(stats?.openCountries && !stats.openCountries.includes(country));
 
   const addPhoto = async (file?: File) => {
     if (!file) return;
@@ -176,6 +179,12 @@ export function ProjectForm({ farmerId, country, onDone }: { farmerId?: string; 
   return (
     <form onSubmit={handleSubmit((fields) => create.mutate(fields))} noValidate>
       <VStack align="stretch" spacing={5}>
+        {countryClosed && (
+          <Alert status="info" borderRadius="xl">
+            <AlertIcon />
+            Imbuto is not taking new projects in {countryName(country)} yet. You can still prepare one; it can be submitted once the country opens.
+          </Alert>
+        )}
         <FormControl isInvalid={Boolean(errors.title)}>
           <FormLabel>Title</FormLabel>
           <Input placeholder="e.g. Drip irrigation for two hectares of maize" {...register('title', { required: 'Give the project a title', minLength: { value: 5, message: 'At least 5 characters' }, maxLength: 120 })} />
@@ -218,7 +227,7 @@ export function ProjectForm({ farmerId, country, onDone }: { farmerId?: string; 
           <FormHelperText>A photo of the farm or what the money will buy helps investors decide.</FormHelperText>
           <FormErrorMessage>{errors.imageUrl?.message}</FormErrorMessage>
         </FormControl>
-        <Button type="submit" alignSelf="start" isLoading={create.isPending}>Submit for approval</Button>
+        <Button type="submit" alignSelf="start" isLoading={create.isPending} isDisabled={countryClosed}>Submit for approval</Button>
       </VStack>
     </form>
   );

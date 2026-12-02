@@ -11,6 +11,7 @@ import { EmptyState, Loading, Panel } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { api, Profile, RoleStatus, UserFilter, UserRole } from "@/lib/api";
 import { countryName, formatPhone } from "@/lib/countries";
+import { downloadCsv } from "@/lib/csv";
 import { formatDate, ROLE_LABEL } from "@/lib/format";
 import { STAKEHOLDER_ROLES } from "./Overview";
 import { useAction } from "./useAction";
@@ -64,20 +65,16 @@ function AccountActions({ user }: { user: Profile }) {
   );
 }
 
-// CSV of exactly the rows on screen. Values are quoted so commas in names stay in their column.
-function downloadCsv(users: Profile[]) {
-  const header = ['First name', 'Last name', 'Email', 'Phone', 'Country', 'Role', 'Role status', 'Account', 'Joined', 'Last sign-in'];
-  const rows = users.map((u) => [
-    u.firstName, u.lastName, u.email ?? '', u.phoneNumber, countryName(u.country), ROLE_LABEL[u.role], STATUS_BADGE[u.roleStatus].label,
-    u.isActive ? 'Active' : 'Deactivated', u.createdAt.slice(0, 10), u.lastLogin?.slice(0, 10) ?? '',
-  ]);
-  const csv = [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `imbuto-stakeholders-${new Date().toISOString().slice(0, 10)}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
+// CSV of exactly the rows on screen
+function exportStakeholders(users: Profile[]) {
+  downloadCsv(
+    'stakeholders',
+    ['First name', 'Last name', 'Email', 'Phone', 'Country', 'Role', 'Role status', 'Account', 'Joined', 'Last sign-in'],
+    users.map((u) => [
+      u.firstName, u.lastName, u.email, u.phoneNumber, countryName(u.country), ROLE_LABEL[u.role], STATUS_BADGE[u.roleStatus].label,
+      u.isActive ? 'Active' : 'Deactivated', u.createdAt.slice(0, 10), u.lastLogin?.slice(0, 10),
+    ]),
+  );
 }
 
 export function Stakeholders({ initialRole }: { initialRole?: UserRole }) {
@@ -132,7 +129,7 @@ export function Stakeholders({ initialRole }: { initialRole?: UserRole }) {
               {users ? `${users.length.toLocaleString()} ${users.length === 1 ? 'person' : 'people'}${users.length === 500 ? ' (first 500, refine the search)' : ''}` : 'Loading'}
             </Text>
           </Box>
-          <Button size="sm" variant="outline" leftIcon={<Icon as={LuDownload} />} isDisabled={!users?.length} onClick={() => users && downloadCsv(users)}>
+          <Button size="sm" variant="outline" leftIcon={<Icon as={LuDownload} />} isDisabled={!users?.length} onClick={() => users && exportStakeholders(users)}>
             Export CSV
           </Button>
         </Flex>

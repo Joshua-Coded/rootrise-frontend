@@ -162,6 +162,18 @@ export interface Stats {
   activeCountries: number;
   byCountry: CountryStats[];
   paidByCurrency: { currency: string; amount: number }[];
+  // Countries where new projects are being taken
+  openCountries: string[];
+}
+
+export interface CountryLaunch {
+  country: string;
+  currency: string;
+  isOpen: boolean;
+  updatedAt: string | null;
+  farmers: number;
+  pendingProjects: number;
+  liveProjects: number;
 }
 
 export interface RegisterInput {
@@ -267,6 +279,8 @@ export const api = {
   login: (email: string, password: string) =>
     request<{ access_token: string; user: Profile }>('/auth/login', { method: 'POST', body: { email, password } }),
   verifyEmail: (token: string) => request<{ message: string }>('/auth/verify-email', { method: 'POST', body: { token } }),
+  changePassword: (token: string, currentPassword: string, newPassword: string) =>
+    request<{ message: string }>('/auth/change-password', { method: 'POST', token, body: { currentPassword, newPassword } }),
   me: (token: string) => request<Profile>('/users/me', { token }),
   updateMe: (token: string, update: Partial<Profile>) => request<Profile>('/users/me', { method: 'PATCH', token, body: update }),
   listUsers: (token: string, filter: UserFilter = {}) => request<Profile[]>(`/users${qs({ ...filter })}`, { token }),
@@ -277,6 +291,9 @@ export const api = {
   setActive: (token: string, userId: string, isActive: boolean) =>
     request<Profile>(`/users/${userId}/active`, { method: 'PATCH', token, body: { isActive } }),
   adminOverview: (token: string) => request<AdminOverview>('/admin/overview', { token }),
+  adminCountries: (token: string) => request<CountryLaunch[]>('/admin/countries', { token }),
+  setCountriesOpen: (token: string, countries: string[], isOpen: boolean) =>
+    request<CountryLaunch[]>('/admin/countries', { method: 'PATCH', token, body: { countries, isOpen } }),
   setRole: (token: string, userId: string, role: UserRole) =>
     request<Profile>(`/users/${userId}/role`, { method: 'PATCH', token, body: { role } }),
 

@@ -251,7 +251,7 @@ export function IconTile({ icon, tone = 'green', size = 10 }: { icon: IconType; 
 }
 
 // Shows its children only to signed-in users with one of the roles; explains otherwise
-export function RequireRole({ roles, children }: { roles: UserRole[]; children: ReactNode }) {
+export function RequireRole({ roles, children, allowPending = false }: { roles: UserRole[]; children: ReactNode; allowPending?: boolean }) {
   const { profile, isLoading } = useAuth();
   if (isLoading) return <Loading />;
   if (!profile || !roles.includes(profile.role)) {
@@ -273,7 +273,7 @@ export function RequireRole({ roles, children }: { roles: UserRole[]; children: 
     );
   }
   // A requested role works only once an admin approves it
-  if (profile.roleStatus && profile.roleStatus !== 'ACTIVE') {
+  if (!allowPending && profile.roleStatus && profile.roleStatus !== 'ACTIVE') {
     const pending = profile.roleStatus === 'PENDING';
     return (
       <Container maxW="lg" py={20}>
