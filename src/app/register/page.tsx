@@ -3,7 +3,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { LuHandCoins, LuSprout } from "react-icons/lu";
+import { LuBadgeCheck, LuHandCoins, LuLandmark, LuSprout, LuUsers } from "react-icons/lu";
 import {
   Alert, AlertIcon, Box, Button, FormControl, FormErrorMessage, FormHelperText, FormLabel, HStack, Icon, Input, Link, SimpleGrid,
   Text, useToast, VStack,
@@ -18,7 +18,13 @@ import { roleHome } from "@/lib/format";
 const ROLES = [
   { value: 'INVESTOR' as const, icon: LuHandCoins, title: 'I want to invest', body: 'From anywhere in the world' },
   { value: 'FARMER' as const, icon: LuSprout, title: 'I am a farmer', body: 'In any African country' },
+  { value: 'FIELD_AGENT' as const, icon: LuUsers, title: 'Community agent', body: 'Needs admin approval' },
+  { value: 'EXTENSION_OFFICER' as const, icon: LuBadgeCheck, title: 'Extension officer', body: 'Needs admin approval' },
+  { value: 'GOVERNMENT_OFFICIAL' as const, icon: LuLandmark, title: 'Ministry official', body: 'Needs admin approval' },
 ];
+
+// Everyone except investors works on the ground, so must be in an African country
+const inAfricaOnly = (role: RegisterInput['role']) => role !== 'INVESTOR';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -33,8 +39,8 @@ export default function RegisterPage() {
 
   const chooseRole = (value: RegisterInput['role']) => {
     setValue('role', value);
-    // Farmers must be in Africa; clear a non-African country picked as an investor
-    if (value === 'FARMER' && country && !isAfrican(country)) setValue('country', '' as string);
+    // Only investors may be outside Africa; clear a non-African country picked as an investor
+    if (inAfricaOnly(value) && country && !isAfrican(country)) setValue('country', '' as string);
   };
 
   const onSubmit = async (input: RegisterInput) => {
@@ -56,7 +62,7 @@ export default function RegisterPage() {
         <VStack spacing={5} align="stretch">
           {error && <Alert status="error"><AlertIcon />{error}</Alert>}
 
-          <SimpleGrid columns={2} spacing={3}>
+          <SimpleGrid columns={{ base: 2, sm: 3 }} spacing={3}>
             {ROLES.map((option) => {
               const selected = role === option.value;
               return (
@@ -106,12 +112,12 @@ export default function RegisterPage() {
             <Controller
               control={control}
               name="country"
-              rules={{ required: 'Choose your country', validate: (v) => role !== 'FARMER' || isAfrican(v) || 'Farmers must be in an African country' }}
+              rules={{ required: 'Choose your country', validate: (v) => !inAfricaOnly(role) || isAfrican(v) || 'Only investors can be outside Africa' }}
               render={({ field }) => (
                 <CountrySelect
                   value={field.value || undefined}
                   onChange={(code) => field.onChange(code ?? '')}
-                  scope={role === 'FARMER' ? 'africa' : 'world'}
+                  scope={inAfricaOnly(role) ? 'africa' : 'world'}
                   isInvalid={Boolean(errors.country)}
                 />
               )}
@@ -161,7 +167,7 @@ export default function RegisterPage() {
             Already have an account? <Link as={NextLink} href="/login" color="brand.700" fontWeight={600}>Sign in</Link>
           </Text>
           <Text fontSize="xs" color="text.muted" textAlign="center">
-            Community agents, government officials and administrators receive their accounts from an Imbuto administrator.
+            Community agents, extension officers and ministry officials can use their tools once an Imbuto administrator approves them.
           </Text>
         </VStack>
       </form>

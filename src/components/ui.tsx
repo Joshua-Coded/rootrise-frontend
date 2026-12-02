@@ -272,5 +272,24 @@ export function RequireRole({ roles, children }: { roles: UserRole[]; children: 
       </Container>
     );
   }
+  // A requested role works only once an admin approves it
+  if (profile.roleStatus && profile.roleStatus !== 'ACTIVE') {
+    const pending = profile.roleStatus === 'PENDING';
+    return (
+      <Container maxW="lg" py={20}>
+        <VStack spacing={4} textAlign="center">
+          <Flex w={12} h={12} borderRadius="full" bg="ochre.50" align="center" justify="center">
+            <Icon as={LuLock} color="ochre.600" boxSize={5} />
+          </Flex>
+          <Heading size="lg">{pending ? 'Waiting for approval' : 'Request not approved'}</Heading>
+          <Text color="text.secondary">
+            {pending
+              ? `Your request to join as ${ROLE_LABEL[profile.role].toLowerCase()} is with an Imbuto administrator. Your tools appear here once it is approved.`
+              : `Your request to join as ${ROLE_LABEL[profile.role].toLowerCase()} was not approved. Contact an Imbuto administrator if you think this is a mistake.`}
+          </Text>
+        </VStack>
+      </Container>
+    );
+  }
   return <>{children}</>;
 }

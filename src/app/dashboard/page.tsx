@@ -272,7 +272,7 @@ export default function DashboardPage() {
 
   return (
     <SiteLayout>
-      <RequireRole roles={['INVESTOR', 'FARMER', 'FIELD_AGENT', 'GOVERNMENT_OFFICIAL', 'ADMIN']}>
+      <RequireRole roles={['INVESTOR', 'FARMER', 'FIELD_AGENT', 'GOVERNMENT_OFFICIAL', 'EXTENSION_OFFICER', 'ADMIN']}>
         {profile && !isStaff && (
           <>
             <PageHeader

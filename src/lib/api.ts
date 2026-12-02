@@ -2,7 +2,9 @@
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
 
-export type UserRole = 'FARMER' | 'INVESTOR' | 'FIELD_AGENT' | 'GOVERNMENT_OFFICIAL' | 'ADMIN';
+export type UserRole = 'FARMER' | 'INVESTOR' | 'FIELD_AGENT' | 'GOVERNMENT_OFFICIAL' | 'EXTENSION_OFFICER' | 'ADMIN';
+// Requested roles start PENDING until an admin approves them
+export type RoleStatus = 'ACTIVE' | 'PENDING' | 'REJECTED';
 export type ApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type ProjectStatus = 'PENDING' | 'APPROVED' | 'FUNDED' | 'COMPLETED' | 'FAILED' | 'REJECTED';
 export type PledgeStatus = 'PLEDGED' | 'PAID' | 'REFUNDED' | 'CANCELLED';
@@ -13,6 +15,9 @@ export interface Profile {
   firstName: string;
   lastName: string;
   role: UserRole;
+  roleStatus: RoleStatus;
+  roleRequestedAt: string | null;
+  isActive: boolean;
   phoneNumber: string;
   country: string;
   mobileMoneyAccount: string | null;
@@ -166,10 +171,33 @@ export interface RegisterInput {
   lastName: string;
   phoneNumber: string;
   country: string;
-  role: 'FARMER' | 'INVESTOR';
+  role: 'FARMER' | 'INVESTOR' | 'FIELD_AGENT' | 'EXTENSION_OFFICER' | 'GOVERNMENT_OFFICIAL';
   mobileMoneyAccount?: string;
   location?: string;
   bio?: string;
+}
+
+export interface UserFilter {
+  q?: string;
+  role?: UserRole;
+  roleStatus?: RoleStatus;
+  country?: string;
+  active?: 'true' | 'false';
+}
+
+export interface AdminOverview {
+  users: {
+    total: number;
+    pendingRoleRequests: number;
+    deactivated: number;
+    byRole: { role: UserRole; roleStatus: RoleStatus; isActive: boolean; count: number }[];
+    byCountry: { country: string; count: number }[];
+    signupsByWeek: { week: string; count: number }[];
+  };
+  applications: { status: ApplicationStatus; count: number }[];
+  projects: { status: ProjectStatus; count: number }[];
+  pledges: { status: PledgeStatus; count: number }[];
+  paidByCurrency: { currency: string; amount: number }[];
 }
 
 export interface FarmerInput {
@@ -241,7 +269,14 @@ export const api = {
   verifyEmail: (token: string) => request<{ message: string }>('/auth/verify-email', { method: 'POST', body: { token } }),
   me: (token: string) => request<Profile>('/users/me', { token }),
   updateMe: (token: string, update: Partial<Profile>) => request<Profile>('/users/me', { method: 'PATCH', token, body: update }),
-  listUsers: (token: string) => request<Profile[]>('/users', { token }),
+  listUsers: (token: string, filter: UserFilter = {}) => request<Profile[]>(`/users${qs({ ...filter })}`, { token }),
+  approveRoleRequest: (token: string, userId: string) =>
+    request<Profile>(`/users/${userId}/role-request/approve`, { method: 'POST', token }),
+  rejectRoleRequest: (token: string, userId: string) =>
+    request<Profile>(`/users/${userId}/role-request/reject`, { method: 'POST', token }),
+  setActive: (token: string, userId: string, isActive: boolean) =>
+    request<Profile>(`/users/${userId}/active`, { method: 'PATCH', token, body: { isActive } }),
+  adminOverview: (token: string) => request<AdminOverview>('/admin/overview', { token }),
   setRole: (token: string, userId: string, role: UserRole) =>
     request<Profile>(`/users/${userId}/role`, { method: 'PATCH', token, body: { role } }),
 

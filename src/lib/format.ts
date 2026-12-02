@@ -61,7 +61,8 @@ export const ROLE_LABEL: Record<UserRole, string> = {
   FARMER: 'Farmer',
   INVESTOR: 'Investor',
   FIELD_AGENT: 'Community agent',
-  GOVERNMENT_OFFICIAL: 'Government official',
+  GOVERNMENT_OFFICIAL: 'Ministry official',
+  EXTENSION_OFFICER: 'Extension officer',
   ADMIN: 'Administrator',
 };
 
@@ -70,6 +71,10 @@ export const ACTION_LABEL: Record<string, string> = {
   USER_REGISTERED: 'Account created',
   FARMER_REGISTERED_BY_AGENT: 'Farmer registered by a community agent',
   ROLE_CHANGED: 'Role changed',
+  ROLE_REQUEST_APPROVED: 'Role request approved',
+  ROLE_REQUEST_REJECTED: 'Role request declined',
+  ACCOUNT_DEACTIVATED: 'Account deactivated',
+  ACCOUNT_REACTIVATED: 'Account reactivated',
   APPLICATION_SUBMITTED: 'Verification requested',
   APPLICATION_APPROVED: 'Farmer verified',
   APPLICATION_REJECTED: 'Verification declined',
@@ -87,4 +92,4 @@ export const ACTION_LABEL: Record<string, string> = {
 };
 
 export const roleHome = (role: UserRole) =>
-  role === 'ADMIN' || role === 'GOVERNMENT_OFFICIAL' ? '/admin' : role === 'FIELD_AGENT' ? '/agent' : '/dashboard';
+  role === 'ADMIN' || role === 'GOVERNMENT_OFFICIAL' || role === 'EXTENSION_OFFICER' ? '/admin' : role === 'FIELD_AGENT' ? '/agent' : '/dashboard';

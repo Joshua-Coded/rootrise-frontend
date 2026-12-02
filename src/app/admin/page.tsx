@@ -1,33 +1,25 @@
 "use client";
 import NextLink from "next/link";
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LuFileCheck, LuFileText, LuLink, LuShieldCheck } from "react-icons/lu";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { IconType } from "react-icons";
+import {
+  LuClipboardList, LuFileCheck, LuFileText, LuHandCoins, LuLayoutDashboard, LuLink, LuShieldCheck, LuSprout, LuUserPlus, LuUsers,
+} from "react-icons/lu";
 import {
   Badge, Box, Button, ButtonGroup, Container, Divider, Flex, Grid, Heading, HStack, Icon, Image, Input, Link, Modal, ModalBody, ModalCloseButton,
-  ModalContent, ModalHeader, ModalOverlay, Select, SimpleGrid, Tab, Table, TableContainer, TabList, TabPanel, TabPanels, Tabs, Tbody,
-  Td, Text, Textarea, Th, Thead, Tr, useToast, VStack,
+  ModalContent, ModalHeader, ModalOverlay, Select, SimpleGrid, Table, TableContainer, Tbody,
+  Td, Text, Textarea, Th, Thead, Tr, VStack,
 } from "@chakra-ui/react";
+import { Overview } from "@/components/admin/Overview";
+import { RoleRequests, Stakeholders } from "@/components/admin/Stakeholders";
+import { useAction } from "@/components/admin/useAction";
 import { EmptyState, HeaderArt, Loading, StatTile, PageHeader, Panel, RequireRole, SiteLayout, StatusBadge } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { Application, api, Pledge, Project, UserRole } from "@/lib/api";
 import { Flag } from "@/components/geo";
 import { countryName, formatPhone } from "@/lib/countries";
 import { formatDate, formatDateTime, isPast, money, PLEDGE_STATUS, PROJECT_STATUS, ROLE_LABEL, shortHash } from "@/lib/format";
-
-// Runs an API action, toasts the outcome and refreshes every query
-function useAction() {
-  const toast = useToast();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ run }: { label: string; run: () => Promise<unknown> }) => run(),
-    onSuccess: (_data, { label }) => {
-      toast({ status: 'success', title: label });
-      queryClient.invalidateQueries();
-    },
-    onError: (e: Error, { label }) => toast({ status: 'error', title: `${label} failed`, description: e.message, isClosable: true }),
-  });
-}
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -109,15 +101,15 @@ function ApplicationCard({ application, canDecide }: { application: Application;
   );
 }
 
-function VerificationTab({ isAdmin }: { isAdmin: boolean }) {
+function VerificationTab({ canDecide }: { canDecide: boolean }) {
   const { token } = useAuth();
   const { data, isLoading } = useQuery({ queryKey: ['applications', 'PENDING'], queryFn: () => api.applications(token!, 'PENDING') });
   if (isLoading) return <Loading />;
   if (!data?.length) return <EmptyState title="No farmers waiting" description="New verification requests from farmers and community agents appear here." />;
   return (
     <VStack align="stretch" spacing={4}>
-      {!isAdmin && <Text fontSize="sm" color="text.muted">Only administrators verify farmers. You can review the queue.</Text>}
-      {data.map((application) => <ApplicationCard key={application.id} application={application} canDecide={isAdmin} />)}
+      {!canDecide && <Text fontSize="sm" color="text.muted">Administrators and extension officers verify farmers. You can review the queue.</Text>}
+      {data.map((application) => <ApplicationCard key={application.id} application={application} canDecide={canDecide} />)}
     </VStack>
   );
 }
@@ -313,41 +305,6 @@ function PaymentsTab() {
   );
 }
 
-const ROLES: UserRole[] = ['FARMER', 'INVESTOR', 'FIELD_AGENT', 'GOVERNMENT_OFFICIAL', 'ADMIN'];
-
-function AccountsTab() {
-  const { token, profile } = useAuth();
-  const action = useAction();
-  const { data: users, isLoading } = useQuery({ queryKey: ['users'], queryFn: () => api.listUsers(token!) });
-  if (isLoading) return <Loading />;
-  return (
-    <Panel p={0} overflow="hidden">
-      <TableContainer>
-        <Table size="sm">
-          <Thead><Tr><Th>Name</Th><Th>Contact</Th><Th>Joined</Th><Th>Role</Th></Tr></Thead>
-          <Tbody>
-            {users?.map((user) => (
-              <Tr key={user.id}>
-                <Td fontWeight={600}>{user.firstName} {user.lastName}</Td>
-                <Td fontSize="xs" color="text.secondary">
-                  <HStack spacing={1.5}><Flag code={user.country} size={3.5} /><Text>{user.email ?? 'No email'} · {formatPhone(user.phoneNumber)}</Text></HStack>
-                </Td>
-                <Td fontSize="xs">{formatDate(user.createdAt)}</Td>
-                <Td>
-                  <Select size="sm" maxW="220px" value={user.role} isDisabled={user.id === profile?.id || action.isPending}
-                    onChange={(e) => action.mutate({ label: `${user.firstName} is now ${ROLE_LABEL[e.target.value as UserRole].toLowerCase()}`, run: () => api.setRole(token!, user.id, e.target.value as UserRole) })}>
-                    {ROLES.map((role) => <option key={role} value={role}>{ROLE_LABEL[role]}</option>)}
-                  </Select>
-                </Td>
-              </Tr>
-            ))}
-          </Tbody>
-        </Table>
-      </TableContainer>
-    </Panel>
-  );
-}
-
 function IntegrityTab() {
   const { token } = useAuth();
   const action = useAction();
@@ -382,66 +339,123 @@ function IntegrityTab() {
   );
 }
 
-// Tab label with a count bubble, so the work waiting is visible before opening the tab
-function CountTab({ label, count }: { label: string; count?: number }) {
+type Section = 'overview' | 'stakeholders' | 'requests' | 'verification' | 'projects' | 'payments' | 'integrity';
+
+const SECTIONS: { key: Section; label: string; icon: IconType; adminOnly: boolean }[] = [
+  { key: 'overview', label: 'Overview', icon: LuLayoutDashboard, adminOnly: true },
+  { key: 'stakeholders', label: 'Stakeholders', icon: LuUsers, adminOnly: true },
+  { key: 'requests', label: 'Role requests', icon: LuUserPlus, adminOnly: true },
+  { key: 'verification', label: 'Farmer verification', icon: LuSprout, adminOnly: false },
+  { key: 'projects', label: 'Projects', icon: LuClipboardList, adminOnly: false },
+  { key: 'payments', label: 'Payments', icon: LuHandCoins, adminOnly: true },
+  { key: 'integrity', label: 'Integrity', icon: LuShieldCheck, adminOnly: true },
+];
+
+// A count bubble, so the work waiting is visible before opening a section
+function CountBubble({ count }: { count?: number }) {
+  if (!count) return null;
   return (
-    <Tab gap={2}>
-      {label}
-      {count !== undefined && count > 0 && (
-        <Box as="span" minW={5} h={5} px={1.5} borderRadius="full" bg="ochre.400" color="ink.900" fontSize="xs" fontWeight={700} display="inline-flex" alignItems="center" justifyContent="center">
-          {count}
-        </Box>
-      )}
-    </Tab>
+    <Box as="span" minW={5} h={5} px={1.5} borderRadius="full" bg="ochre.400" color="ink.900" fontSize="xs" fontWeight={700} display="inline-flex" alignItems="center" justifyContent="center">
+      {count}
+    </Box>
   );
 }
 
 export default function AdminPage() {
   const { profile, token } = useAuth();
   const isAdmin = profile?.role === 'ADMIN';
-  const isReviewer = isAdmin || profile?.role === 'GOVERNMENT_OFFICIAL';
+  const isReviewer = isAdmin || profile?.role === 'GOVERNMENT_OFFICIAL' || profile?.role === 'EXTENSION_OFFICER';
+  const canVerifyFarmers = isAdmin || profile?.role === 'EXTENSION_OFFICER';
+  const active = profile?.roleStatus === 'ACTIVE';
+  const sections = SECTIONS.filter((s) => isAdmin || !s.adminOnly);
 
-  // Queue sizes for the header and tab badges
-  const { data: pendingApps } = useQuery({ queryKey: ['applications', 'PENDING'], queryFn: () => api.applications(token!, 'PENDING'), enabled: Boolean(token && isReviewer) });
-  const { data: allProjects } = useQuery({ queryKey: ['projects', 'review', token], queryFn: () => api.projects({}, token), enabled: Boolean(token && isReviewer) });
-  const { data: awaitingPayments } = useQuery({ queryKey: ['pledges', 'PLEDGED'], queryFn: () => api.pledges(token!, { status: 'PLEDGED' }), enabled: Boolean(token && isAdmin) });
-  const { data: verification } = useQuery({ queryKey: ['verify'], queryFn: api.verify, enabled: isReviewer });
+  const [section, setSection] = useState<Section>('verification');
+  const [stakeholderRole, setStakeholderRole] = useState<UserRole | undefined>();
+
+  // Start on the section named in the URL hash, or the overview for admins
+  useEffect(() => {
+    if (!profile) return;
+    const fromHash = window.location.hash.slice(1) as Section;
+    setSection(sections.some((s) => s.key === fromHash) ? fromHash : isAdmin ? 'overview' : 'verification');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.role]);
+
+  const go = (next: Section) => {
+    setSection(next);
+    window.history.replaceState(null, '', `#${next}`);
+  };
+  const openStakeholders = (role?: UserRole) => {
+    setStakeholderRole(role);
+    go('stakeholders');
+  };
+
+  // Queue sizes for the sidebar
+  const ready = Boolean(token && active);
+  const { data: pendingApps } = useQuery({ queryKey: ['applications', 'PENDING'], queryFn: () => api.applications(token!, 'PENDING'), enabled: ready && isReviewer });
+  const { data: allProjects } = useQuery({ queryKey: ['projects', 'review', token], queryFn: () => api.projects({}, token), enabled: ready && isReviewer });
+  const { data: awaitingPayments } = useQuery({ queryKey: ['pledges', 'PLEDGED'], queryFn: () => api.pledges(token!, { status: 'PLEDGED' }), enabled: ready && isAdmin });
+  const { data: overview } = useQuery({ queryKey: ['admin-overview'], queryFn: () => api.adminOverview(token!), enabled: ready && isAdmin });
   const projectsToAct = (allProjects ?? []).filter((p) =>
     p.status === 'PENDING' || (isAdmin && (p.status === 'FUNDED' || (p.status === 'APPROVED' && isPast(p.deadline))))).length;
+  const counts: Partial<Record<Section, number | undefined>> = {
+    requests: overview?.users.pendingRoleRequests,
+    verification: pendingApps?.length,
+    projects: projectsToAct,
+    payments: awaitingPayments?.length,
+  };
+  const current = sections.find((s) => s.key === section) ?? sections[0];
 
   return (
     <SiteLayout>
-      <RequireRole roles={['ADMIN', 'GOVERNMENT_OFFICIAL']}>
+      <RequireRole roles={['ADMIN', 'GOVERNMENT_OFFICIAL', 'EXTENSION_OFFICER']}>
         <PageHeader
           art={<HeaderArt seed="review-console" />}
-          crumbs={[{ label: 'Review console' }]}
+          crumbs={[{ label: isAdmin ? 'Admin dashboard' : 'Review console' }]}
           eyebrow={profile ? ROLE_LABEL[profile.role] : undefined}
-          title="Review console"
+          title={isAdmin ? 'Admin dashboard' : 'Review console'}
           description="Every decision you make here is recorded in the public log with your role and the time."
-          stats={[
-            { label: 'Farmers awaiting verification', value: pendingApps?.length ?? '—' },
-            { label: 'Projects needing action', value: allProjects ? projectsToAct : '—' },
-            ...(isAdmin ? [{ label: 'Payments to confirm', value: awaitingPayments?.length ?? '—' }] : []),
-            { label: 'Public log', value: verification ? (verification.chain.valid ? `${verification.chain.events} intact` : 'Broken') : '—' },
-          ]}
         />
-        <Container maxW="7xl" py={10}>
-          <Tabs isLazy>
-            <TabList mb={8} overflowX="auto" overflowY="hidden">
-              <CountTab label="Verification" count={pendingApps?.length} />
-              <CountTab label="Projects" count={projectsToAct} />
-              {isAdmin && <CountTab label="Payments" count={awaitingPayments?.length} />}
-              {isAdmin && <Tab>Accounts</Tab>}
-              {isAdmin && <Tab>Integrity</Tab>}
-            </TabList>
-            <TabPanels>
-              <TabPanel p={0}><VerificationTab isAdmin={isAdmin} /></TabPanel>
-              <TabPanel p={0}><ProjectsTab isAdmin={isAdmin} /></TabPanel>
-              {isAdmin && <TabPanel p={0}><PaymentsTab /></TabPanel>}
-              {isAdmin && <TabPanel p={0}><AccountsTab /></TabPanel>}
-              {isAdmin && <TabPanel p={0}><IntegrityTab /></TabPanel>}
-            </TabPanels>
-          </Tabs>
+        <Container maxW="7xl" py={{ base: 6, md: 10 }}>
+          <Grid templateColumns={{ base: '1fr', lg: '230px 1fr' }} gap={{ base: 6, lg: 10 }} alignItems="start">
+            {/* Sidebar on large screens, a picker on small ones */}
+            <Box display={{ base: 'block', lg: 'none' }}>
+              <Select value={current.key} onChange={(e) => go(e.target.value as Section)} aria-label="Admin section" size="lg">
+                {sections.map((s) => <option key={s.key} value={s.key}>{s.label}{counts[s.key] ? ` (${counts[s.key]})` : ''}</option>)}
+              </Select>
+            </Box>
+            <VStack as="nav" aria-label="Admin sections" display={{ base: 'none', lg: 'flex' }} align="stretch" spacing={1} position="sticky" top={24}>
+              {sections.map((s) => {
+                const selected = s.key === current.key;
+                return (
+                  <Button
+                    key={s.key}
+                    variant="ghost"
+                    justifyContent="space-between"
+                    fontWeight={selected ? 700 : 500}
+                    bg={selected ? 'brand.50' : 'transparent'}
+                    color={selected ? 'brand.800' : 'text.secondary'}
+                    _hover={{ bg: selected ? 'brand.50' : 'bg.subtle' }}
+                    aria-current={selected ? 'page' : undefined}
+                    onClick={() => go(s.key)}
+                  >
+                    <HStack spacing={3}><Icon as={s.icon} boxSize={4} /><Text>{s.label}</Text></HStack>
+                    <CountBubble count={counts[s.key]} />
+                  </Button>
+                );
+              })}
+            </VStack>
+
+            <Box minW={0}>
+              <Heading size="md" mb={5}>{current.label}</Heading>
+              {current.key === 'overview' && <Overview onOpenStakeholders={openStakeholders} />}
+              {current.key === 'stakeholders' && <Stakeholders key={stakeholderRole ?? 'all'} initialRole={stakeholderRole} />}
+              {current.key === 'requests' && <RoleRequests />}
+              {current.key === 'verification' && <VerificationTab canDecide={canVerifyFarmers} />}
+              {current.key === 'projects' && <ProjectsTab isAdmin={isAdmin} />}
+              {current.key === 'payments' && <PaymentsTab />}
+              {current.key === 'integrity' && <IntegrityTab />}
+            </Box>
+          </Grid>
         </Container>
       </RequireRole>
     </SiteLayout>
