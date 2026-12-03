@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Imbuto">
+  <title>Imbuto</title>
+  <rect width="512" height="512" rx="116" fill="#1B4A33"/>
+  <!-- Shoot: a stem and two leaves rising from the seed -->
+  <path d="M256 236 C 256 200, 258 172, 264 146" fill="none" stroke="#FAF8F4" stroke-width="16" stroke-linecap="round"/>
+  <path d="M262 156 C 268 112, 318 88, 366 96 C 360 142, 314 168, 262 156 Z" fill="#FAF8F4"/>
+  <path d="M258 186 C 246 152, 206 138, 168 148 C 180 184, 220 198, 258 186 Z" fill="#9FC7AE"/>
+  <!-- Seed, split open where the shoot comes out -->
+  <path d="M256 224 C 336 262, 352 374, 256 424 C 160 374, 176 262, 256 224 Z" fill="#E9B25A"/>
+  <path d="M256 250 C 238 300, 238 360, 256 398" fill="none" stroke="#1B4A33" stroke-width="12" stroke-linecap="round"/>
+</svg>
